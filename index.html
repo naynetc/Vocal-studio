@@ -121,6 +121,37 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .btn.busy { opacity: 0.7; }
 
 /* MR */
+.sub-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--fill-strong); }
+.sub-block.first { margin-top: 10px; padding-top: 0; border-top: 0; }
+.sub-title { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+.text-input { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1.5px solid transparent; border-radius: 13px; background: var(--fill); font-size: 16px; font-weight: 600; -webkit-appearance: none; appearance: none; }
+.text-input::placeholder { color: var(--faint); font-weight: 500; font-size: 14px; }
+.text-input:focus { border-color: var(--blue); background: var(--card); outline: none; }
+.text-input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.input-row { display: flex; align-items: stretch; gap: 8px; }
+.input-row .text-input { flex: 1 1 auto; }
+.input-row .btn { flex-shrink: 0; min-height: 46px; padding: 0 14px; border-radius: 13px; }
+.mini-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.link-mini { font-size: 12px; font-weight: 700; color: var(--blue); padding: 6px 8px; min-height: 36px; }
+.q-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.q-chip { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.35; text-align: left; text-decoration: none; overflow-wrap: anywhere; }
+.q-chip:active { transform: scale(0.97); }
+.q-chip.recent { background: var(--blue-soft); color: var(--blue); }
+.q-chip.recent::before { content: "↻"; margin-right: 5px; font-size: 12px; flex-shrink: 0; }
+.search-links { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.search-links .btn { width: 100%; min-height: 46px; font-size: 14px; text-decoration: none; }
+.search-link:active { transform: scale(0.97); }
+.search-link.off { opacity: 0.42; cursor: default; }
+.yt-box { margin-top: 10px; }
+.yt-frame-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.yt-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.yt-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.yt-id { min-width: 0; font-size: 12px; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+.yt-close { min-height: 44px; flex-shrink: 0; white-space: nowrap; }
+.yt-note { margin-top: 10px; background: var(--fill); border-radius: 12px; padding: 10px 12px; }
+.yt-note b { color: var(--text); }
+.yt-err { color: var(--red); font-weight: 600; }
+
 .file-row { display: flex; flex-direction: column; gap: 10px; }
 .file-info { background: var(--fill); border-radius: 13px; padding: 10px 12px; min-width: 0; }
 .file-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
@@ -283,39 +314,85 @@ details.help[open] summary::after { content: "−"; }
 
   <!-- 1. MR -->
   <section class="card" aria-labelledby="mrTitle">
-    <h2 class="card-title" id="mrTitle">MR 불러오기</h2>
-    <div class="file-row">
-      <button id="pickMrBtn" class="btn btn-key btn-block" type="button">MR 파일 선택 (MP3 · M4A · WAV)</button>
-      <input id="mrInput" type="file" accept="audio/*" hidden>
-      <div class="file-info">
-        <div id="mrName" class="file-name">아직 MR이 없어요</div>
-        <div id="mrMeta" class="file-meta">MP3 · M4A · WAV · OGG — 기기 안에서만 처리돼요</div>
+    <h2 class="card-title" id="mrTitle">MR 검색 · 불러오기</h2>
+
+    <!-- 1-1. MR 검색 -->
+    <div class="sub-block first">
+      <h3 class="sub-title" id="mrSearchTitle">MR 검색</h3>
+      <input id="mrSearchInput" class="text-input" style="margin-top:8px" type="search" maxlength="60" placeholder="노래 제목 · 가수 (예: 베스티 연애의 조건)" aria-label="MR 검색어" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="mini-label">추천 검색어</p>
+      <div class="q-chips" id="mrSuggestChips" role="group" aria-label="추천 검색어">
+        <button type="button" class="q-chip" data-q="베스티 연애의 조건">베스티 연애의 조건</button>
+        <button type="button" class="q-chip" data-q="투어스">투어스</button>
+        <button type="button" class="q-chip" data-q="발라드 MR">발라드 MR</button>
+      </div>
+      <div class="search-links">
+        <a id="mrSearchYt" class="btn btn-key search-link off" target="_blank" rel="noopener noreferrer" tabindex="0" aria-disabled="true">YouTube MR 검색</a>
+        <a id="mrSearchTj" class="btn btn-fill search-link off" target="_blank" rel="noopener noreferrer" tabindex="0" aria-disabled="true">TJ·금영 노래방 MR</a>
+        <a id="mrSearchKey" class="btn btn-fill search-link off" target="_blank" rel="noopener noreferrer" tabindex="0" aria-disabled="true">키낮춤(남자/여자) MR</a>
+      </div>
+      <div id="mrRecentWrap" hidden>
+        <div class="mini-label"><span>최근 검색</span><button id="mrRecentClear" type="button" class="link-mini">모두 지우기</button></div>
+        <div class="q-chips" id="mrRecentChips" role="group" aria-label="최근 검색어"></div>
       </div>
     </div>
 
-    <div class="slider-row">
-      <div class="slider-head"><label for="mrVol">MR 볼륨</label><span id="mrVolVal" class="slider-val">80%</span></div>
-      <input id="mrVol" type="range" min="0" max="100" step="1" value="80">
+    <!-- 1-2. YouTube MR 링크 -->
+    <div class="sub-block">
+      <h3 class="sub-title" id="ytLinkTitle">YouTube MR 링크로 재생</h3>
+      <div class="input-row" style="margin-top:8px">
+        <input id="ytUrlInput" class="text-input" type="url" inputmode="url" maxlength="500" placeholder="YouTube 링크 또는 영상 ID" aria-labelledby="ytLinkTitle" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="ytPlayBtn" type="button" class="btn btn-key">재생</button>
+      </div>
+      <p id="ytError" class="note yt-err" role="alert" hidden></p>
+      <div id="ytBox" class="yt-box" hidden>
+        <div class="yt-frame-wrap">
+          <iframe id="ytFrame" title="YouTube MR 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div class="yt-bar">
+          <span id="ytIdTag" class="yt-id mono">—</span>
+          <button id="ytCloseBtn" type="button" class="btn btn-fill mini yt-close">닫기 / 플레이어 숨기기</button>
+        </div>
+      </div>
+      <p class="note yt-note">유튜브 MR은 브라우저 보안 정책상 앱이 소리를 직접 믹싱하거나 반음 키를 조절할 수 없어요. 유튜브를 틀어 두고 녹음하면 <b>보컬 단독 WAV</b>로 저장돼요. 키·속도 조절과 합본 WAV가 필요하면 아래 <b>내 파일 불러오기</b>를 사용하세요.</p>
     </div>
 
-    <div class="field-block">
-      <div class="field-label">재생 속도</div>
-      <div class="chips" id="speedGroup" role="radiogroup" aria-label="재생 속도">
-        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.75">0.75×</button>
-        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.9">0.9×</button>
-        <button type="button" class="chip speed-chip active" role="radio" aria-checked="true" data-speed="1">1×</button>
-        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.1">1.1×</button>
-        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.25">1.25×</button>
+    <!-- 1-3. 내 파일 MR -->
+    <div class="sub-block">
+      <h3 class="sub-title">내 파일 불러오기</h3>
+      <div class="file-row" style="margin-top:8px">
+        <button id="pickMrBtn" class="btn btn-key btn-block" type="button">MR 파일 선택 (MP3 · M4A · WAV)</button>
+        <input id="mrInput" type="file" accept="audio/*" hidden>
+        <div class="file-info">
+          <div id="mrName" class="file-name">아직 MR이 없어요</div>
+          <div id="mrMeta" class="file-meta">MP3 · M4A · WAV · OGG — 기기 안에서만 처리돼요</div>
+        </div>
       </div>
 
-      <div class="field-label" style="margin-top:12px">키 조절 (반음)</div>
-      <div class="stepper">
-        <button id="keyDown" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 내리기">−</button>
-        <div class="step-val"><span id="keyVal">원키 (0)</span><span class="step-sub">−6 ~ +6 반음</span></div>
-        <button id="keyUp" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 올리기">+</button>
+      <div class="slider-row">
+        <div class="slider-head"><label for="mrVol">MR 볼륨</label><span id="mrVolVal" class="slider-val">80%</span></div>
+        <input id="mrVol" type="range" min="0" max="100" step="1" value="80">
       </div>
-      <p id="settingsLockNote" class="note" hidden></p>
-      <p class="note">속도는 MR만 빠르게·느리게 재생해요. 키는 Web Audio의 피치 이동(detune)으로 피치만 반음 단위로 옮겨요. 녹음을 시작하면 그때의 속도·키로 고정돼요.</p>
+
+      <div class="field-block">
+        <div class="field-label">재생 속도</div>
+        <div class="chips" id="speedGroup" role="radiogroup" aria-label="재생 속도">
+          <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.75">0.75×</button>
+          <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.9">0.9×</button>
+          <button type="button" class="chip speed-chip active" role="radio" aria-checked="true" data-speed="1">1×</button>
+          <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.1">1.1×</button>
+          <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.25">1.25×</button>
+        </div>
+
+        <div class="field-label" style="margin-top:12px">키 조절 (반음)</div>
+        <div class="stepper">
+          <button id="keyDown" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 내리기">−</button>
+          <div class="step-val"><span id="keyVal">원키 (0)</span><span class="step-sub">−6 ~ +6 반음</span></div>
+          <button id="keyUp" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 올리기">+</button>
+        </div>
+        <p id="settingsLockNote" class="note" hidden></p>
+        <p class="note">속도는 MR만 빠르게·느리게 재생해요. 키는 Web Audio의 피치 이동(detune)으로 피치만 반음 단위로 옮겨요. 녹음을 시작하면 그때의 속도·키로 고정돼요.</p>
+      </div>
     </div>
   </section>
 
@@ -461,14 +538,15 @@ details.help[open] summary::after { content: "−"; }
     <summary>사용 팁 &amp; 환경 안내</summary>
     <div class="help-body">
       <ul>
-        <li><b>순서</b>: MR 파일 선택 → 재생으로 들어보며 연습 → 녹음 시작(마이크 권한은 "허용") → 다시 누르면 함께 멈춤 → 미리듣기로 싱크·에코·EQ 조정 → 합본 저장 또는 보컬 단독 저장.</li>
+        <li><b>순서</b>: MR 검색·YouTube 재생 또는 MR 파일 선택 → 재생으로 들어보며 연습 → 녹음 시작(마이크 권한은 "허용") → 다시 누르면 함께 멈춤 → 미리듣기로 싱크·에코·EQ 조정 → 합본 저장 또는 보컬 단독 저장.</li>
+        <li><b>MR 검색·YouTube MR</b>: 노래 제목·가수를 넣고 YouTube/TJ·금영/키낮춤 검색 버튼으로 MR을 찾아 새 탭에서 여세요. 유튜브 링크(youtube.com/watch?v=…, youtu.be/…, shorts/…, embed/…)나 11자리 영상 ID를 붙여넣고 "재생"을 누르면 앱 안 플레이어에서 재생돼요. 유튜브 소리는 앱이 직접 믹싱·키 조절할 수 없어서, 유튜브를 틀어 둔 채 녹음한 내 목소리를 보컬 단독 WAV로 저장해요. 키·속도 조절과 합본 WAV는 내 파일 불러오기에서 하세요.</li>
         <li><b>유선 이어폰 권장</b>: 블루투스 이어폰·헤드폰은 소리가 0.1~0.3초 늦게 도착해 노래가 밀려 들리고 녹음 타이밍도 어긋나요. 어긋나면 싱크 보정으로 5ms씩 옮겨 맞추세요.</li>
         <li><b>녹음</b>: 버튼을 누르면 MR이 지금 위치부터 재생되면서 마이크 소리를 생음(echoCancellation·noiseSuppression·autoGainControl 끔) 그대로 받아 적어요. 멈추면 MR도 함께 멈춰요. MR을 끝까지 두면 자동으로 멈춰요.</li>
         <li><b>음정 표시</b>: 70~1100Hz의 한 음(멜로디)만 감지해요. 음이름(예: G4), 한국식 이름(2옥 솔), 주파수(Hz), ±센트를 보여주고 최근 12초가 그래프에 쌓여요. 초록(±15¢) 안에 들어오면 잘 맞은 거예요.</li>
         <li><b>속도·키</b>: 속도는 0.75×~1.25×로 MR만 조절해요. 키는 −6~+6반음, 피치만 옮기고 속도는 그대로예요(Web Audio detune). 녹음을 시작하면 그 설정으로 고정되고, 바꾸려면 "새로 녹음"을 누르세요.</li>
         <li><b>저장</b>: 합본은 MR+보컬에 싱크·에코·EQ·컴프레서를 입혀 오프라인으로 믹싱한 스테레오 WAV(16bit)예요. 보컬 단독은 가공 전 모노 WAV(생목)라서 오피에게 분석을 맡길 때 좋아요.</li>
         <li><b>마이크 환경</b>: 휴대폰 마이크는 https:// 주소나 PC localhost에서만 켜져요. 파일을 더블클릭(file://)해 열면 MR 듣기·편집·저장은 되지만 마이크는 막혀요. 권한을 거부했다면 주소창의 자물쇠(사이트 설정) → 마이크 → 허용으로 바꾸면 돼요.</li>
-        <li><b>개인정보</b>: 불러온 MR, 마이크 소리, 저장 파일 모두 이 기기 브라우저 안에서만 처리돼요. 어디에도 업로드되지 않아요.</li>
+        <li><b>개인정보</b>: 불러온 MR, 마이크 소리, 저장 파일 모두 이 기기 브라우저 안에서만 처리돼요. 어디에도 업로드되지 않아요. MR 검색어는 최근 검색용으로 이 브라우저(localStorage)에 최대 6개까지만 저장돼요.</li>
         <li><b>녹음 보관</b>: 녹음은 한 번에 하나만 보관해요. "새로 녹음"을 두 번 누르면 이전 녹음이 지워져요. 한 번 녹음은 10분에서 자동으로 멈춰요.</li>
       </ul>
     </div>
@@ -594,7 +672,9 @@ details.help[open] summary::after { content: "−"; }
     armReset: false,
     wakeLock: null,
     toastTimer: 0,
-    armTimer: 0
+    armTimer: 0,
+    ytId: null,
+    ytOpen: false
   };
 
   // ------------------------------------------------------------------
@@ -602,6 +682,11 @@ details.help[open] summary::after { content: "−"; }
   // ------------------------------------------------------------------
   var el = {
     secureBanner: $('secureBanner'), bannerDetail: $('bannerDetail'),
+    mrSearchInput: $('mrSearchInput'), mrSuggestChips: $('mrSuggestChips'),
+    mrSearchYt: $('mrSearchYt'), mrSearchTj: $('mrSearchTj'), mrSearchKey: $('mrSearchKey'),
+    mrRecentWrap: $('mrRecentWrap'), mrRecentChips: $('mrRecentChips'), mrRecentClear: $('mrRecentClear'),
+    ytUrlInput: $('ytUrlInput'), ytPlayBtn: $('ytPlayBtn'), ytError: $('ytError'),
+    ytBox: $('ytBox'), ytFrame: $('ytFrame'), ytIdTag: $('ytIdTag'), ytCloseBtn: $('ytCloseBtn'),
     pickMrBtn: $('pickMrBtn'), mrInput: $('mrInput'), mrName: $('mrName'), mrMeta: $('mrMeta'),
     mrVol: $('mrVol'), mrVolVal: $('mrVolVal'),
     speedGroup: $('speedGroup'), keyDown: $('keyDown'), keyUp: $('keyUp'), keyVal: $('keyVal'),
@@ -706,10 +791,13 @@ details.help[open] summary::after { content: "−"; }
       el.modeTag.textContent = '● 녹음 중';
       el.modeTag.className = 'tag red';
     } else if (state.mode === 'preview' && state.rec) {
-      el.modeTag.textContent = '미리듣기 (MR+보컬)';
+      el.modeTag.textContent = state.mr ? '미리듣기 (MR+보컬)' : '미리듣기 (보컬)';
       el.modeTag.className = 'tag blue';
     } else if (state.mr) {
       el.modeTag.textContent = 'MR 듣기';
+      el.modeTag.className = 'tag blue';
+    } else if (state.ytOpen) {
+      el.modeTag.textContent = 'YouTube MR';
       el.modeTag.className = 'tag blue';
     } else {
       el.modeTag.textContent = '대기';
@@ -1011,6 +1099,7 @@ details.help[open] summary::after { content: "−"; }
       state.mr = { buffer: buf, name: file.name, base: stripExt(file.name), duration: buf.duration };
       state.mode = 'mr';
       state.pos = 0;
+      if (state.ytOpen) closeYouTube(true);
       var ch = buf.numberOfChannels > 1 ? '스테레오' : '모노';
       setText(el.mrMeta, fmtTime(buf.duration).replace(/\.\d$/, '') + ' · ' + (buf.sampleRate / 1000).toFixed(1) + 'kHz ' + ch + ' · ' + fmtSize(file.size));
       updateAll();
@@ -1022,6 +1111,191 @@ details.help[open] summary::after { content: "−"; }
       setText(el.mrMeta, '불러오지 못했어요. MP3·M4A·WAV 파일인지 확인해 주세요.');
       toast('이 MR 파일을 열지 못했어요. 다른 파일로 시도해 주세요.');
     });
+  }
+
+  // ------------------------------------------------------------------
+  // MR search links (YouTube / TJ / key-lowered) + recent queries
+  // ------------------------------------------------------------------
+  var RECENT_KEY = 'vocalStudio.mrSearchRecent';
+  var RECENT_MAX = 6;
+  var SEARCH_SUFFIX = { yt: '+MR', tj: '+노래방+TJ', keylow: '+MR+키낮춤' };
+  var recentQueries = [];
+  var searchLinkDefs = [
+    { el: el.mrSearchYt, kind: 'yt' },
+    { el: el.mrSearchTj, kind: 'tj' },
+    { el: el.mrSearchKey, kind: 'keylow' }
+  ];
+
+  function normalizeQuery(q) {
+    return String(q == null ? '' : q).replace(/\s+/g, ' ').trim().slice(0, 60);
+  }
+  function buildSearchUrl(kind, query) {
+    var q = normalizeQuery(query);
+    var suffix = SEARCH_SUFFIX[kind] || SEARCH_SUFFIX.yt;
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + suffix;
+  }
+
+  function updateSearchLinks() {
+    var q = normalizeQuery(el.mrSearchInput.value);
+    for (var i = 0; i < searchLinkDefs.length; i++) {
+      var a = searchLinkDefs[i].el;
+      if (!a) continue;
+      if (q) {
+        a.href = buildSearchUrl(searchLinkDefs[i].kind, q);
+        a.classList.remove('off');
+        a.removeAttribute('aria-disabled');
+      } else {
+        a.removeAttribute('href');
+        a.classList.add('off');
+        a.setAttribute('aria-disabled', 'true');
+      }
+    }
+  }
+
+  function saveRecentQueries() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(RECENT_KEY, JSON.stringify(recentQueries));
+    } catch (e) {}
+  }
+  function loadRecentQueries() {
+    var out = [];
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(RECENT_KEY) : null;
+      var arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        for (var i = 0; i < arr.length && out.length < RECENT_MAX; i++) {
+          if (typeof arr[i] !== 'string') continue;
+          var v = normalizeQuery(arr[i]);
+          if (!v) continue;
+          var dup = false;
+          for (var j = 0; j < out.length; j++) {
+            if (out[j].toLowerCase() === v.toLowerCase()) { dup = true; break; }
+          }
+          if (!dup) out.push(v);
+        }
+      }
+    } catch (e) { out = []; }
+    recentQueries = out;
+    renderRecentQueries();
+  }
+  function addRecentQuery(q) {
+    var v = normalizeQuery(q);
+    if (!v) return;
+    var low = v.toLowerCase();
+    recentQueries = recentQueries.filter(function (x) { return x.toLowerCase() !== low; });
+    recentQueries.unshift(v);
+    if (recentQueries.length > RECENT_MAX) recentQueries = recentQueries.slice(0, RECENT_MAX);
+    saveRecentQueries();
+    renderRecentQueries();
+  }
+  function renderRecentQueries() {
+    if (!el.mrRecentChips) return;
+    while (el.mrRecentChips.firstChild) el.mrRecentChips.removeChild(el.mrRecentChips.firstChild);
+    if (el.mrRecentWrap) el.mrRecentWrap.hidden = recentQueries.length === 0;
+    for (var i = 0; i < recentQueries.length; i++) {
+      (function (q) {
+        var a = document.createElement('a');
+        a.className = 'q-chip recent';
+        a.href = buildSearchUrl('yt', q);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = q;
+        a.title = 'YouTube MR 검색: ' + q;
+        a.addEventListener('click', function () {
+          el.mrSearchInput.value = q;
+          updateSearchLinks();
+          setTimeout(function () { addRecentQuery(q); }, 0);
+        });
+        el.mrRecentChips.appendChild(a);
+      })(recentQueries[i]);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // YouTube URL parsing & embedded MR player
+  // ------------------------------------------------------------------
+  var YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  var YT_ERR = {
+    empty: 'YouTube 링크나 11자리 영상 ID를 먼저 붙여넣어 주세요.',
+    invalid: 'YouTube 링크를 알아보지 못했어요. youtube.com/watch?v=…, youtu.be/…, shorts/…, embed/… 또는 11자리 영상 ID를 붙여넣어 주세요.',
+    notyoutube: 'YouTube 링크가 아니에요. youtube.com 또는 youtu.be 주소를 붙여넣어 주세요.',
+    noid: '링크에서 11자리 영상 ID를 찾지 못했어요. 재생할 영상의 주소를 다시 복사해 주세요.'
+  };
+
+  function parseYouTubeId(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, reason: 'empty', id: '' };
+    if (YT_ID_RE.test(s)) return { ok: true, reason: '', id: s };
+    if (/^\/\//.test(s)) s = 'https:' + s;
+    else if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) s = 'https://' + s;
+    var u;
+    try { u = new URL(s); } catch (e) { return { ok: false, reason: 'invalid', id: '' }; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return { ok: false, reason: 'invalid', id: '' };
+    var host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '').replace(/^music\./, '');
+    if (host !== 'youtube.com' && host !== 'youtu.be' && host !== 'youtube-nocookie.com') {
+      return { ok: false, reason: 'notyoutube', id: '' };
+    }
+    var parts = u.pathname.split('/').filter(function (p) { return p.length > 0; });
+    var cand = '';
+    if (host === 'youtu.be') {
+      cand = parts[0] || '';
+    } else if (parts[0] === 'watch') {
+      cand = u.searchParams.get('v') || '';
+    } else if (parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live' || parts[0] === 'v') {
+      cand = parts[1] || '';
+    }
+    if (YT_ID_RE.test(cand)) return { ok: true, reason: '', id: cand };
+    return { ok: false, reason: 'noid', id: '' };
+  }
+
+  function showYtError(msg) {
+    if (!el.ytError) return;
+    if (msg) {
+      el.ytError.textContent = msg;
+      el.ytError.hidden = false;
+    } else {
+      el.ytError.textContent = '';
+      el.ytError.hidden = true;
+    }
+  }
+
+  function closeYouTube(silent) {
+    var wasOpen = !!state.ytOpen;
+    state.ytOpen = false;
+    state.ytId = null;
+    if (el.ytFrame) {
+      try { el.ytFrame.src = 'about:blank'; } catch (e) {}
+    }
+    if (el.ytBox) el.ytBox.hidden = true;
+    if (wasOpen && !silent) {
+      updateAll();
+      toast('YouTube 플레이어를 닫았어요.');
+    }
+  }
+
+  function openYouTube(id) {
+    if (state.recording) { toast('녹음 중에는 MR을 바꿀 수 없어요.'); return; }
+    if (state.playing) stopPlayback();
+    var cleared = false;
+    if (state.mr || state.rec) {
+      state.mr = null;
+      state.rec = null;
+      state.recElapsed = 0;
+      state.mode = 'mr';
+      state.pos = 0;
+      state.pitchSamples = [];
+      cleared = true;
+    }
+    state.ytId = id;
+    state.ytOpen = true;
+    el.ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&autoplay=1&playsinline=1';
+    el.ytBox.hidden = false;
+    setText(el.ytIdTag, '영상 ID · ' + id);
+    showYtError('');
+    updateAll();
+    renderPitchGraph();
+    if (cleared) toast('YouTube MR로 바꿨어요. 내 파일 MR·이전 녹음은 비웠어요.');
+    else toast('YouTube MR 플레이어를 열었어요. 플레이어 안 재생 버튼으로 들어보세요.');
   }
 
   // ------------------------------------------------------------------
@@ -1181,7 +1455,7 @@ details.help[open] summary::after { content: "−"; }
       el.pitchEmpty.classList.add('hidden');
       updateAll();
       renderPitchGraph();
-      toast(state.mr ? '녹음 시작! MR이 함께 재생돼요.' : '녹음 시작!');
+      toast(state.mr ? '녹음 시작! MR이 함께 재생돼요.' : (state.ytOpen ? '녹음 시작! YouTube MR에 맞춰 불러 주세요.' : '녹음 시작!'));
     });
   }
 
@@ -1691,7 +1965,7 @@ details.help[open] summary::after { content: "−"; }
       el.recBtn.classList.add('recording');
       el.recBtn.classList.remove('armed');
       setText(el.recLabel, '녹음 중지');
-      setText(el.recHint, '버튼을 다시 누르면 녹음과 MR이 함께 멈춰요.');
+      setText(el.recHint, state.mr ? '버튼을 다시 누르면 녹음과 MR이 함께 멈춰요.' : '버튼을 다시 누르면 녹음이 멈춰요.');
     } else if (state.rec) {
       el.recBtn.classList.remove('recording');
       el.recBtn.classList.toggle('armed', !!state.armReset);
@@ -1700,7 +1974,9 @@ details.help[open] summary::after { content: "−"; }
     } else {
       el.recBtn.classList.remove('recording', 'armed');
       setText(el.recLabel, '녹음 시작');
-      setText(el.recHint, state.mr ? '누르면 MR이 지금 위치부터 재생되며 동시에 녹음돼요. 다시 누르면 함께 멈춰요.' : 'MR 없이도 마이크로 보컬만 녹음할 수 있어요.');
+      if (state.mr) setText(el.recHint, '누르면 MR이 지금 위치부터 재생되며 동시에 녹음돼요. 다시 누르면 함께 멈춰요.');
+      else if (state.ytOpen) setText(el.recHint, 'YouTube를 틀어 둔 채 누르면 내 목소리만 녹음돼요. 다시 누르면 멈춰요.');
+      else setText(el.recHint, 'MR 없이도 마이크로 보컬만 녹음할 수 있어요.');
     }
     setText(el.recTime, state.recording ? fmtTime(state.recElapsed) : (state.rec ? fmtTime(state.rec.duration) : '0:00.0'));
   }
@@ -1756,8 +2032,9 @@ details.help[open] summary::after { content: "−"; }
     updatePlayButton();
     updateModeTag();
     if (state.recording) setText(el.transportNote, state.mr ? '녹음 중 — MR이 함께 재생되고 있어요.' : '녹음 중 — MR 없이 보컬만 녹음하고 있어요.');
-    else if (inPreview) setText(el.transportNote, '미리듣기 — MR + 보컬 (싱크·에코·EQ·컴프레서 적용)');
+    else if (inPreview) setText(el.transportNote, state.mr ? '미리듣기 — MR + 보컬 (싱크·에코·EQ·컴프레서 적용)' : '미리듣기 — 보컬만 (싱크·에코·EQ·컴프레서 적용)');
     else if (state.mr) setText(el.transportNote, 'MR만 듣기 — 녹음 전에 들어보세요.');
+    else if (state.ytOpen) setText(el.transportNote, 'YouTube MR은 위 플레이어에서 재생해요. 녹음 버튼을 누르면 보컬만 녹음돼요.');
     else setText(el.transportNote, 'MR을 불러오거나 녹음하면 여기서 재생할 수 있어요.');
 
     // polish availability
@@ -1790,10 +2067,14 @@ details.help[open] summary::after { content: "−"; }
     el.saveVocalBtn.disabled = !canSave;
     if (canSave) {
       setText(el.exportNames, '저장 파일명: ' + mixFileName() + ' / ' + vocalFileName());
-      setText(el.exportStatus, '합본은 싱크·에코·EQ·컴프레서가 적용된 스테레오 WAV(16bit), 보컬 단독은 가공 없는 모노 WAV예요.');
+      setText(el.exportStatus, (state.ytOpen && !state.mr)
+        ? 'YouTube MR은 저장 파일에 담기지 않아요. 유튜브를 틀어 두고 녹음한 내 목소리는 「보컬 단독 저장」으로 받으세요.'
+        : '합본은 싱크·에코·EQ·컴프레서가 적용된 스테레오 WAV(16bit), 보컬 단독은 가공 없는 모노 WAV예요.');
     } else {
       setText(el.exportNames, '녹음하면 저장할 파일명이 여기에 표시돼요.');
-      setText(el.exportStatus, '먼저 위에서 녹음을 마쳐 주세요.');
+      setText(el.exportStatus, (state.ytOpen && !state.mr)
+        ? 'YouTube MR을 틀어 두고 녹음한 뒤 「보컬 단독 저장」을 눌러 주세요.'
+        : '먼저 위에서 녹음을 마쳐 주세요.');
     }
 
     updateValueLabels();
@@ -1868,6 +2149,71 @@ details.help[open] summary::after { content: "−"; }
     loadMrFile(f);
     el.mrInput.value = '';
   });
+
+  // MR search: input, Enter, suggestion chips, link buttons, recent queries
+  el.mrSearchInput.addEventListener('input', updateSearchLinks);
+  el.mrSearchInput.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.keyCode !== 13) return;
+    if (ev.isComposing || ev.keyCode === 229) return;
+    ev.preventDefault();
+    updateSearchLinks();
+    var q = normalizeQuery(el.mrSearchInput.value);
+    if (!q) { toast('노래 제목이나 가수를 먼저 입력해 주세요.'); return; }
+    el.mrSearchYt.click();
+  });
+  (function wireSearchLinks() {
+    for (var i = 0; i < searchLinkDefs.length; i++) {
+      (function (def) {
+        def.el.addEventListener('click', function (ev) {
+          var q = normalizeQuery(el.mrSearchInput.value);
+          if (!q) {
+            ev.preventDefault();
+            toast('노래 제목이나 가수를 먼저 입력해 주세요.');
+            try { el.mrSearchInput.focus(); } catch (e) {}
+            return;
+          }
+          def.el.href = buildSearchUrl(def.kind, q);
+          addRecentQuery(q);
+        });
+      })(searchLinkDefs[i]);
+    }
+  })();
+  (function wireSuggestChips() {
+    var chips = document.querySelectorAll('#mrSuggestChips .q-chip');
+    for (var i = 0; i < chips.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () {
+          el.mrSearchInput.value = b.getAttribute('data-q') || normalizeQuery(b.textContent);
+          updateSearchLinks();
+        });
+      })(chips[i]);
+    }
+  })();
+  el.mrRecentClear.addEventListener('click', function () {
+    recentQueries = [];
+    saveRecentQueries();
+    renderRecentQueries();
+    toast('최근 검색어를 지웠어요.');
+  });
+
+  // YouTube MR link input + player open/close
+  el.ytPlayBtn.addEventListener('click', function () {
+    var res = parseYouTubeId(el.ytUrlInput.value);
+    if (!res.ok) {
+      showYtError(YT_ERR[res.reason] || YT_ERR.invalid);
+      try { el.ytUrlInput.focus(); } catch (e) {}
+      return;
+    }
+    openYouTube(res.id);
+  });
+  el.ytUrlInput.addEventListener('input', function () { if (!el.ytError.hidden) showYtError(''); });
+  el.ytUrlInput.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.keyCode !== 13) return;
+    if (ev.isComposing || ev.keyCode === 229) return;
+    ev.preventDefault();
+    el.ytPlayBtn.click();
+  });
+  el.ytCloseBtn.addEventListener('click', function () { closeYouTube(false); });
 
   el.mrVol.addEventListener('input', function () {
     state.settings.mrVol = (+el.mrVol.value) / 100;
@@ -2037,9 +2383,18 @@ details.help[open] summary::after { content: "−"; }
   state.palette = readPalette();
   initBanner();
   setMicStatus(micEnvOK ? 'off' : 'err', micEnvOK ? '마이크 꺼짐' : '마이크 사용 불가');
+  updateSearchLinks();
+  loadRecentQueries();
   updateAll();
   renderPitchGraph();
   window.requestAnimationFrame(tick);
+
+  // pure helpers exposed for quick checks in the browser console
+  try {
+    window.VocalStudio = window.VocalStudio || {};
+    window.VocalStudio.parseYouTubeId = parseYouTubeId;
+    window.VocalStudio.buildSearchUrl = buildSearchUrl;
+  } catch (e) {}
 })();
 </script>
 </body>
