@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>솔로 보컬 스튜디오</title>
+<meta name="description" content="MR에 맞춰 혼자 노래를 녹음하고 실시간 음정을 보며, 합본과 생목을 WAV로 저장하는 보컬 연습 웹앱">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="보컬 스튜디오">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --fill-strong: #E2E6ED;
+  --text: #111214;
+  --quiet: #5E6470;
+  --faint: #9AA0A8;
+  --key: #121417;
+  --on-key: #FFFFFF;
+  --blue: #1E63D0;
+  --blue-soft: rgba(30, 99, 208, 0.12);
+  --green: #18794E;
+  --green-soft: rgba(24, 121, 78, 0.13);
+  --amber: #A25808;
+  --amber-soft: rgba(178, 94, 9, 0.14);
+  --red: #C62F2F;
+  --red-soft: rgba(198, 47, 47, 0.12);
+  --rec: #D92D2D;
+  --lane-light: rgba(17, 18, 20, 0.03);
+  --lane-dark: rgba(17, 18, 20, 0.07);
+  --lane-center: rgba(17, 18, 20, 0.2);
+  --now-lane: rgba(30, 99, 208, 0.11);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1114;
+    --card: #1A1D22;
+    --fill: rgba(255, 255, 255, 0.065);
+    --fill-strong: rgba(255, 255, 255, 0.14);
+    --text: #F4F5F7;
+    --quiet: #A9AFBB;
+    --faint: #757C88;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --blue: #6EA8FF;
+    --blue-soft: rgba(110, 168, 255, 0.16);
+    --green: #4ADE80;
+    --green-soft: rgba(74, 222, 128, 0.15);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.16);
+    --rec: #FF5A5A;
+    --lane-light: rgba(255, 255, 255, 0.025);
+    --lane-dark: rgba(255, 255, 255, 0.065);
+    --lane-center: rgba(255, 255, 255, 0.2);
+    --now-lane: rgba(110, 168, 255, 0.13);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 0; margin: 0;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 140ms ease-out;
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.hidden { display: none !important; }
+.mono { font-variant-numeric: tabular-nums; }
+
+.wrap { width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 12px calc(40px + env(safe-area-inset-bottom)); }
+
+.top { padding: 4px 4px 12px; }
+.top h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+.top-sub { margin-top: 4px; font-size: 13px; color: var(--quiet); }
+
+.banner { background: var(--amber-soft); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.banner strong { display: block; font-size: 14px; font-weight: 700; line-height: 1.45; }
+.banner p { margin-top: 4px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+
+.card { background: var(--card); border-radius: 20px; padding: 16px 14px; margin-bottom: 10px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+
+.tag { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--fill); color: var(--quiet); white-space: nowrap; }
+.tag.blue { background: var(--blue-soft); color: var(--blue); }
+.tag.red { background: var(--red-soft); color: var(--red); }
+
+.note { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 13px; font-size: 14px; font-weight: 700; }
+.btn:disabled { opacity: 0.42; }
+.btn-key { background: var(--key); color: var(--on-key); }
+.btn-fill { background: var(--fill); color: var(--text); }
+.btn-block { width: 100%; }
+.btn.busy { opacity: 0.7; }
+
+/* MR */
+.file-row { display: flex; flex-direction: column; gap: 10px; }
+.file-info { background: var(--fill); border-radius: 13px; padding: 10px 12px; min-width: 0; }
+.file-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.file-meta { margin-top: 2px; font-size: 12px; color: var(--quiet); }
+
+.slider-row { margin-top: 14px; }
+.slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.slider-head label, .field-label { font-size: 13.5px; font-weight: 700; }
+.slider-val { font-size: 13px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 40px; margin: 2px 0 0; background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--fill-strong); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--fill-strong); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--key); border: 3px solid var(--card); margin-top: -9px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--key); border: 3px solid var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+input[type="range"]:disabled { opacity: 0.4; }
+
+.field-block { margin-top: 14px; }
+.chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.chip { min-height: 44px; border-radius: 12px; background: var(--fill); font-size: 13px; font-weight: 700; color: var(--quiet); }
+.chip.active { background: var(--key); color: var(--on-key); }
+.chip:disabled { opacity: 0.45; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.step-btn { width: 56px; min-height: 48px; font-size: 20px; font-weight: 600; flex-shrink: 0; }
+.step-val { flex: 1; min-width: 0; min-height: 48px; border-radius: 12px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#keyVal { font-size: 14px; font-weight: 700; }
+.step-sub { font-size: 11px; color: var(--quiet); }
+
+/* Transport */
+.time-row { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.time-now { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.time-sep, .time-total { font-size: 15px; color: var(--quiet); font-weight: 600; }
+#seek { margin-top: 4px; }
+.transport-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.play-btn { flex-shrink: 0; min-width: 126px; }
+.transport-note { margin-top: 0; flex: 1; min-width: 0; }
+.glyph { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+/* Mic / pitch */
+.status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--quiet); max-width: 100%; }
+.status-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
+.status-dot.on { color: var(--green); }
+.status-dot.on i { background: var(--green); }
+.status-dot.wait i { background: var(--amber); }
+.status-dot.err { color: var(--red); }
+.status-dot.err i { background: var(--red); }
+.mic-notice { margin-bottom: 10px; background: var(--red-soft); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; }
+
+.pitch-panel { background: var(--fill); border-radius: 16px; padding: 12px 12px 10px; }
+.pitch-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pitch-note { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+#noteName { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.pitch-kr { font-size: 13px; color: var(--quiet); font-weight: 600; }
+.pitch-vals { display: flex; align-items: baseline; gap: 10px; }
+#freqVal { color: var(--quiet); font-size: 13px; }
+.cents { font-weight: 800; font-size: 15px; color: var(--quiet); }
+.cents.good { color: var(--green); }
+.cents.mid { color: var(--amber); }
+.cents.bad { color: var(--red); }
+
+.tuner { position: relative; height: 12px; border-radius: 999px; background: var(--fill-strong); margin-top: 12px; }
+.tuner-zone { position: absolute; left: 35%; width: 30%; top: 0; bottom: 0; background: var(--green-soft); border-radius: 999px; }
+.tuner-center { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--quiet); opacity: 0.55; }
+.tuner-needle { position: absolute; top: -5px; width: 5px; height: 22px; border-radius: 999px; background: var(--blue); transform: translateX(-50%); left: 50%; transition: left 60ms linear; opacity: 0.4; }
+.tuner-needle.good { background: var(--green); opacity: 1; }
+.tuner-needle.mid { background: var(--amber); opacity: 1; }
+.tuner-needle.bad { background: var(--red); opacity: 1; }
+.tuner-scale { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: var(--quiet); }
+
+.level-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.level-label { font-size: 12px; color: var(--quiet); font-weight: 600; flex-shrink: 0; }
+.level-track { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.level-fill { width: 0%; height: 100%; border-radius: 999px; background: var(--green); transition: width 70ms linear; }
+.level-fill.hot { background: var(--red); }
+.level-val { width: 58px; text-align: right; font-size: 11.5px; color: var(--quiet); flex-shrink: 0; }
+
+.pitch-wrap { position: relative; margin-top: 12px; background: var(--fill); border-radius: 14px; padding: 6px 4px 4px; overflow: hidden; }
+#pitchCanvas { display: block; width: 100%; height: 176px; }
+.pitch-empty { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 28px; font-size: 12.5px; color: var(--quiet); pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 11.5px; color: var(--quiet); }
+.legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.legend .dot.good { background: var(--green); }
+.legend .dot.mid { background: var(--amber); }
+.legend .dot.bad { background: var(--red); }
+
+.rec-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.rec-btn { flex-shrink: 0; min-width: 132px; min-height: 54px; border-radius: 16px; background: var(--rec); color: #FFFFFF; font-size: 15px; font-weight: 800; }
+.rec-btn .rec-dot { width: 11px; height: 11px; border-radius: 50%; background: #FFFFFF; flex-shrink: 0; }
+.rec-btn.recording { animation: recPulse 1.1s ease-in-out infinite; }
+.rec-btn.recording .rec-dot { border-radius: 2px; }
+.rec-btn.armed { background: var(--key); color: var(--on-key); }
+@keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+.rec-meta { flex: 1; min-width: 0; }
+.rec-time { font-size: 20px; font-weight: 800; line-height: 1.15; }
+.rec-meta .note { margin-top: 2px; }
+#takeInfo { margin-top: 12px; }
+
+/* Polish */
+.sync-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 4px; }
+.btn.mini { min-height: 44px; padding: 0 8px; font-size: 13px; border-radius: 11px; }
+.card.locked .slider-row, .card.locked .switch-row { opacity: 0.55; }
+
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin-top: 14px; cursor: pointer; }
+.switch-text { min-width: 0; }
+.switch-text b { display: block; font-size: 13.5px; font-weight: 700; }
+.switch-text span { display: block; font-size: 12px; color: var(--quiet); margin-top: 1px; }
+.switch-wrap { position: relative; flex-shrink: 0; width: 50px; height: 30px; }
+.switch-input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch-ui { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 999px; background: var(--fill-strong); transition: background 140ms ease-out; }
+.switch-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 140ms ease-out; }
+.switch-input:checked + .switch-ui { background: var(--green); }
+.switch-input:checked + .switch-ui::after { transform: translateX(20px); }
+.switch-input:disabled + .switch-ui { opacity: 0.45; }
+.switch-input:focus-visible + .switch-ui { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Export */
+.export-btns { display: flex; flex-direction: column; gap: 8px; }
+.export-btns .btn { width: 100%; min-height: 52px; }
+.export-meta { margin-top: 10px; background: var(--fill); border-radius: 13px; padding: 10px 12px; }
+.export-meta p { font-size: 12px; color: var(--quiet); line-height: 1.5; overflow-wrap: anywhere; }
+.export-meta p + p { margin-top: 4px; }
+#exportNames { color: var(--text); font-weight: 600; }
+
+/* Help */
+details.help { background: var(--card); border-radius: 20px; padding: 0 14px; margin-bottom: 10px; }
+details.help summary { min-height: 48px; display: flex; align-items: center; font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; }
+details.help summary::-webkit-details-marker { display: none; }
+details.help summary::after { content: "+"; margin-left: auto; font-size: 18px; color: var(--quiet); font-weight: 500; }
+details.help[open] summary::after { content: "−"; }
+.help-body { padding-bottom: 14px; }
+.help-body ul { margin: 0; padding-left: 18px; }
+.help-body li { font-size: 13px; line-height: 1.6; color: var(--quiet); }
+.help-body li + li { margin-top: 6px; }
+.help-body b { color: var(--text); }
+
+.foot-note { padding: 4px 4px 0; font-size: 11.5px; color: var(--faint); line-height: 1.5; text-align: center; }
+
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(14px); max-width: calc(100vw - 32px); background: var(--key); color: var(--on-key); padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 160ms ease-out, transform 160ms ease-out; z-index: 90; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>솔로 보컬 스튜디오</h1>
+    <p class="top-sub">MR에 맞춰 혼자 부르고, 실시간 음정을 보며, 합본과 생목을 저장해요.</p>
+  </header>
+
+  <div id="secureBanner" class="banner" hidden>
+    <strong>휴대폰 마이크는 https:// 주소나 PC localhost에서만 켜져요.</strong>
+    <p id="bannerDetail">지금 주소에서는 마이크를 켤 수 없어요. MR 듣기·보컬 편집·저장은 이 화면에서도 그대로 돼요.</p>
+  </div>
+
+  <noscript>
+    <div class="banner"><strong>자바스크립트가 꺼져 있어요.</strong><p>이 페이지는 브라우저에서 소리를 직접 처리하므로 자바스크립트를 켜야 동작해요.</p></div>
+  </noscript>
+
+  <!-- 1. MR -->
+  <section class="card" aria-labelledby="mrTitle">
+    <h2 class="card-title" id="mrTitle">MR 불러오기</h2>
+    <div class="file-row">
+      <button id="pickMrBtn" class="btn btn-key btn-block" type="button">MR 파일 선택 (MP3 · M4A · WAV)</button>
+      <input id="mrInput" type="file" accept="audio/*" hidden>
+      <div class="file-info">
+        <div id="mrName" class="file-name">아직 MR이 없어요</div>
+        <div id="mrMeta" class="file-meta">MP3 · M4A · WAV · OGG — 기기 안에서만 처리돼요</div>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="mrVol">MR 볼륨</label><span id="mrVolVal" class="slider-val">80%</span></div>
+      <input id="mrVol" type="range" min="0" max="100" step="1" value="80">
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">재생 속도</div>
+      <div class="chips" id="speedGroup" role="radiogroup" aria-label="재생 속도">
+        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.75">0.75×</button>
+        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="0.9">0.9×</button>
+        <button type="button" class="chip speed-chip active" role="radio" aria-checked="true" data-speed="1">1×</button>
+        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.1">1.1×</button>
+        <button type="button" class="chip speed-chip" role="radio" aria-checked="false" data-speed="1.25">1.25×</button>
+      </div>
+
+      <div class="field-label" style="margin-top:12px">키 조절 (반음)</div>
+      <div class="stepper">
+        <button id="keyDown" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 내리기">−</button>
+        <div class="step-val"><span id="keyVal">원키 (0)</span><span class="step-sub">−6 ~ +6 반음</span></div>
+        <button id="keyUp" type="button" class="btn btn-fill step-btn" aria-label="키 한 반음 올리기">+</button>
+      </div>
+      <p id="settingsLockNote" class="note" hidden></p>
+      <p class="note">속도는 MR만 빠르게·느리게 재생해요. 키는 Web Audio의 피치 이동(detune)으로 피치만 반음 단위로 옮겨요. 녹음을 시작하면 그때의 속도·키로 고정돼요.</p>
+    </div>
+  </section>
+
+  <!-- 2. Transport -->
+  <section class="card" aria-labelledby="playTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="playTitle">듣기 · 미리듣기</h2>
+      <span id="modeTag" class="tag">대기</span>
+    </div>
+    <div class="time-row">
+      <span id="timeNow" class="time-now">0:00.0</span>
+      <span class="time-sep">/</span>
+      <span id="timeTotal" class="time-total">0:00.0</span>
+    </div>
+    <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="재생 위치" disabled>
+    <div class="transport-row">
+      <button id="playBtn" type="button" class="btn btn-key play-btn" disabled>
+        <svg id="iconPlay" class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z"/></svg>
+        <svg id="iconPause" class="glyph hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+        <span id="playLabel">재생</span>
+      </button>
+      <p id="transportNote" class="note transport-note">MR을 불러오거나 녹음하면 여기서 재생할 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 3. Live pitch + record -->
+  <section class="card" aria-labelledby="recTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="recTitle">실시간 음정 · 녹음</h2>
+      <span id="micStatus" class="status-dot"><i></i><span id="micStatusText">마이크 꺼짐</span></span>
+    </div>
+    <p id="micNotice" class="mic-notice" hidden></p>
+
+    <div class="pitch-panel">
+      <div class="pitch-main">
+        <div class="pitch-note"><span id="noteName">—</span><span id="noteKr" class="pitch-kr">마이크를 켜면 음정이 보여요</span></div>
+        <div class="pitch-vals"><span id="freqVal">— Hz</span><span id="centsVal" class="cents">— ¢</span></div>
+      </div>
+      <div class="tuner" aria-hidden="true">
+        <div class="tuner-zone"></div>
+        <div class="tuner-center"></div>
+        <div id="tuneNeedle" class="tuner-needle"></div>
+      </div>
+      <div class="tuner-scale" aria-hidden="true"><span>−50¢ 낮음</span><span>0</span><span>높음 +50¢</span></div>
+    </div>
+
+    <div class="level-row">
+      <span class="level-label">입력 레벨</span>
+      <div class="level-track"><div id="levelFill" class="level-fill"></div></div>
+      <span id="levelVal" class="level-val mono">−∞ dB</span>
+    </div>
+
+    <div class="pitch-wrap">
+      <canvas id="pitchCanvas" aria-label="실시간 음정 그래프"></canvas>
+      <div id="pitchEmpty" class="pitch-empty">녹음을 시작하면 내 음정이 시간에 따라 여기에 그려져요</div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot good"></i>정확 ±15¢</span>
+      <span><i class="dot mid"></i>조금 벗어남</span>
+      <span><i class="dot bad"></i>많이 벗어남</span>
+    </div>
+
+    <div class="rec-row">
+      <button id="recBtn" type="button" class="btn rec-btn">
+        <span class="rec-dot"></span><span id="recLabel">녹음 시작</span>
+      </button>
+      <div class="rec-meta">
+        <div id="recTime" class="rec-time mono">0:00.0</div>
+        <div id="recHint" class="note">누르면 MR이 지금 위치부터 재생되며 동시에 녹음돼요. 다시 누르면 함께 멈춰요.</div>
+      </div>
+    </div>
+    <p class="note tip-note">팁: 유선 이어폰을 쓰면 지연이 적어요. 블루투스 이어폰·헤드폰은 소리가 0.1~0.3초 늦게 도착해 싱크가 어긋날 수 있어요.</p>
+    <p id="takeInfo" class="note">아직 녹음이 없어요. 녹음을 마치면 길이와 음역이 여기에 표시돼요.</p>
+  </section>
+
+  <!-- 4. Sync & polish -->
+  <section id="polishCard" class="card locked" aria-labelledby="polishTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="polishTitle">싱크 보정 · 목소리 폴리싱</h2>
+      <span id="polishLock" class="tag">녹음 후 열림</span>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="syncRange">싱크 보정</label><span id="syncVal" class="slider-val">0 ms</span></div>
+      <input id="syncRange" type="range" min="-300" max="300" step="5" value="0" disabled>
+      <div class="sync-btns">
+        <button id="syncMinus" type="button" class="btn btn-fill mini" disabled>−50 ms</button>
+        <button id="syncReset" type="button" class="btn btn-fill mini" disabled>0</button>
+        <button id="syncPlus" type="button" class="btn btn-fill mini" disabled>+50 ms</button>
+      </div>
+      <p class="note">보컬이 MR보다 늦게 들리면 왼쪽(−), 빠르게 들리면 오른쪽(+)으로 옮겨요. 5ms 단위 · −300 ~ +300ms.</p>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="vocalVol">보컬 볼륨</label><span id="vocalVolVal" class="slider-val">100%</span></div>
+      <input id="vocalVol" type="range" min="0" max="150" step="1" value="100" disabled>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="reverb">리버브(에코) 믹스</label><span id="reverbVal" class="slider-val">25%</span></div>
+      <input id="reverb" type="range" min="0" max="100" step="1" value="25" disabled>
+      <p class="note">방 울림을 합성한 임펄스 응답(ConvolverNode)으로 공간감을 더해요. 외부 파일 없이 브라우저가 직접 만들어요.</p>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="warmth">따뜻함 (저음 EQ)</label><span id="warmthVal" class="slider-val">0 dB</span></div>
+      <input id="warmth" type="range" min="-6" max="6" step="1" value="0" disabled>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><label for="clarity">선명함 (고음 EQ)</label><span id="clarityVal" class="slider-val">0 dB</span></div>
+      <input id="clarity" type="range" min="-6" max="6" step="1" value="0" disabled>
+    </div>
+
+    <label class="switch-row" for="compToggle">
+      <span class="switch-text"><b>컴프레서</b><span>큰 소리는 줄이고 작은 소리는 올려 목소리를 고르게 해요.</span></span>
+      <span class="switch-wrap">
+        <input type="checkbox" id="compToggle" class="switch-input" checked disabled>
+        <span class="switch-ui" aria-hidden="true"></span>
+      </span>
+    </label>
+    <p class="note">조정한 값은 미리듣기와 합본 저장에 똑같이 적용돼요.</p>
+  </section>
+
+  <!-- 5. Export -->
+  <section class="card" aria-labelledby="saveTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="saveTitle">저장하기</h2>
+    </div>
+    <div class="export-btns">
+      <button id="saveMixBtn" type="button" class="btn btn-key" disabled><span id="saveMixLabel">합본 저장 (MR + 보컬 · WAV)</span></button>
+      <button id="saveVocalBtn" type="button" class="btn btn-fill" disabled><span id="saveVocalLabel">보컬 단독 저장 (생목 · WAV)</span></button>
+    </div>
+    <div class="export-meta">
+      <p id="exportNames">녹음하면 저장할 파일명이 여기에 표시돼요.</p>
+      <p id="exportStatus">먼저 위에서 녹음을 마쳐 주세요.</p>
+    </div>
+    <p class="note">MP3는 외부 라이브러리(CDN) 없이 100% 오프라인에서도 깨지지 않게 WAV로 저장해요. MP3가 필요하면 저장된 WAV를 휴대폰 파일 앱·무료 변환기에서 바꿔 주세요.</p>
+  </section>
+
+  <!-- 6. Help -->
+  <details class="help">
+    <summary>사용 팁 &amp; 환경 안내</summary>
+    <div class="help-body">
+      <ul>
+        <li><b>순서</b>: MR 파일 선택 → 재생으로 들어보며 연습 → 녹음 시작(마이크 권한은 "허용") → 다시 누르면 함께 멈춤 → 미리듣기로 싱크·에코·EQ 조정 → 합본 저장 또는 보컬 단독 저장.</li>
+        <li><b>유선 이어폰 권장</b>: 블루투스 이어폰·헤드폰은 소리가 0.1~0.3초 늦게 도착해 노래가 밀려 들리고 녹음 타이밍도 어긋나요. 어긋나면 싱크 보정으로 5ms씩 옮겨 맞추세요.</li>
+        <li><b>녹음</b>: 버튼을 누르면 MR이 지금 위치부터 재생되면서 마이크 소리를 생음(echoCancellation·noiseSuppression·autoGainControl 끔) 그대로 받아 적어요. 멈추면 MR도 함께 멈춰요. MR을 끝까지 두면 자동으로 멈춰요.</li>
+        <li><b>음정 표시</b>: 70~1100Hz의 한 음(멜로디)만 감지해요. 음이름(예: G4), 한국식 이름(2옥 솔), 주파수(Hz), ±센트를 보여주고 최근 12초가 그래프에 쌓여요. 초록(±15¢) 안에 들어오면 잘 맞은 거예요.</li>
+        <li><b>속도·키</b>: 속도는 0.75×~1.25×로 MR만 조절해요. 키는 −6~+6반음, 피치만 옮기고 속도는 그대로예요(Web Audio detune). 녹음을 시작하면 그 설정으로 고정되고, 바꾸려면 "새로 녹음"을 누르세요.</li>
+        <li><b>저장</b>: 합본은 MR+보컬에 싱크·에코·EQ·컴프레서를 입혀 오프라인으로 믹싱한 스테레오 WAV(16bit)예요. 보컬 단독은 가공 전 모노 WAV(생목)라서 오피에게 분석을 맡길 때 좋아요.</li>
+        <li><b>마이크 환경</b>: 휴대폰 마이크는 https:// 주소나 PC localhost에서만 켜져요. 파일을 더블클릭(file://)해 열면 MR 듣기·편집·저장은 되지만 마이크는 막혀요. 권한을 거부했다면 주소창의 자물쇠(사이트 설정) → 마이크 → 허용으로 바꾸면 돼요.</li>
+        <li><b>개인정보</b>: 불러온 MR, 마이크 소리, 저장 파일 모두 이 기기 브라우저 안에서만 처리돼요. 어디에도 업로드되지 않아요.</li>
+        <li><b>녹음 보관</b>: 녹음은 한 번에 하나만 보관해요. "새로 녹음"을 두 번 누르면 이전 녹음이 지워져요. 한 번 녹음은 10분에서 자동으로 멈춰요.</li>
+      </ul>
+    </div>
+  </details>
+
+  <p class="foot-note">모든 녹음·믹싱은 이 브라우저 안에서만 처리돼요. 서버로 올라가는 데이터가 없어요.</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // helpers
+  // ------------------------------------------------------------------
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function setText(node, s) { if (node && node.textContent !== s) node.textContent = s; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var KR_NAMES = ['도', '도♯', '레', '레♯', '미', '파', '파♯', '솔', '솔♯', '라', '라♯', '시'];
+  var BLACK_PC = { 1: 1, 3: 1, 6: 1, 8: 1, 10: 1 };
+
+  function midiToSci(m) {
+    var r = Math.round(m);
+    var pc = ((r % 12) + 12) % 12;
+    var oct = Math.floor(r / 12) - 1;
+    return NOTE_NAMES[pc] + oct;
+  }
+  function midiToKr(m) {
+    var r = Math.round(m);
+    var pc = ((r % 12) + 12) % 12;
+    var sci = Math.floor(r / 12) - 1;
+    var krOct = sci - 2; // G4(과학 표기) = 2옥 솔
+    return krOct + '옥 ' + KR_NAMES[pc];
+  }
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var ms = Math.floor(sec * 1000 + 1e-6);
+    var tenth = Math.floor(ms / 100) % 10;
+    var totalS = Math.floor(ms / 1000);
+    var s = totalS % 60;
+    var m = Math.floor(totalS / 60) % 60;
+    var h = Math.floor(totalS / 3600);
+    if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s) + '.' + tenth;
+    return m + ':' + pad2(s) + '.' + tenth;
+  }
+  function fmtClock(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtMs(ms) {
+    if (ms > 0) return '+' + ms + ' ms';
+    if (ms < 0) return '−' + Math.abs(ms) + ' ms';
+    return '0 ms';
+  }
+  function fmtDb(v) {
+    if (v > 0) return '+' + v + ' dB';
+    if (v < 0) return '−' + Math.abs(v) + ' dB';
+    return '0 dB';
+  }
+  function fmtSize(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
+  }
+  function keyLabel(s) {
+    if (s === 0) return '원키 (0)';
+    return (s > 0 ? '+' : '−') + Math.abs(s) + ' 반음';
+  }
+  function stripExt(name) {
+    return String(name || '').replace(/\.[^.]+$/, '');
+  }
+  function sanitizeFile(s) {
+    var out = String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+    return out || '내노래';
+  }
+
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  var hasGUM = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var isFileProto = location.protocol === 'file:';
+  var isSecure = (typeof window.isSecureContext === 'boolean') ? window.isSecureContext : (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  var micEnvOK = isSecure && hasGUM && !isFileProto;
+  var MIC_INSECURE_MSG = '휴대폰 마이크는 https:// 주소나 PC localhost에서만 켜져요.';
+
+  // ------------------------------------------------------------------
+  // state
+  // ------------------------------------------------------------------
+  var state = {
+    ctx: null,
+    detuneOK: true,
+    mr: null,        // { buffer, name, base, duration }
+    rec: null,       // { buffer, duration, offset, rate, semis, date, pitchSamples, minMidi, maxMidi }
+    mode: 'mr',      // 'mr' | 'preview'
+    playing: false,
+    recording: false,
+    pos: 0,
+    settings: { mrVol: 0.8, speed: 1, semis: 0, vocalVol: 1, reverb: 0.25, warmth: 0, clarity: 0, comp: true, syncMs: 0 },
+    active: null,
+    mic: null,
+    recBits: null,
+    recStartCtx: 0,
+    recOffset: 0,
+    recRate: 1,
+    recSemis: 0,
+    recElapsed: 0,
+    recAutoStopCtx: Infinity,
+    recMr: null,
+    recMrGain: null,
+    pitchSamples: [],
+    pitchBuf: null,
+    recentMidis: [],
+    lastPitchRun: 0,
+    lastPushT: -1,
+    uiMidi: null,
+    levelSmooth: 0,
+    levelUiAt: 0,
+    palette: null,
+    seekDrag: false,
+    seekWasPlaying: false,
+    armReset: false,
+    wakeLock: null,
+    toastTimer: 0,
+    armTimer: 0
+  };
+
+  // ------------------------------------------------------------------
+  // element refs
+  // ------------------------------------------------------------------
+  var el = {
+    secureBanner: $('secureBanner'), bannerDetail: $('bannerDetail'),
+    pickMrBtn: $('pickMrBtn'), mrInput: $('mrInput'), mrName: $('mrName'), mrMeta: $('mrMeta'),
+    mrVol: $('mrVol'), mrVolVal: $('mrVolVal'),
+    speedGroup: $('speedGroup'), keyDown: $('keyDown'), keyUp: $('keyUp'), keyVal: $('keyVal'),
+    settingsLockNote: $('settingsLockNote'),
+    modeTag: $('modeTag'), timeNow: $('timeNow'), timeTotal: $('timeTotal'), seek: $('seek'),
+    playBtn: $('playBtn'), iconPlay: $('iconPlay'), iconPause: $('iconPause'), playLabel: $('playLabel'),
+    transportNote: $('transportNote'),
+    micStatus: $('micStatus'), micStatusText: $('micStatusText'), micNotice: $('micNotice'),
+    noteName: $('noteName'), noteKr: $('noteKr'), freqVal: $('freqVal'), centsVal: $('centsVal'),
+    tuneNeedle: $('tuneNeedle'),
+    levelFill: $('levelFill'), levelVal: $('levelVal'),
+    pitchCanvas: $('pitchCanvas'), pitchEmpty: $('pitchEmpty'),
+    recBtn: $('recBtn'), recLabel: $('recLabel'), recTime: $('recTime'), recHint: $('recHint'),
+    takeInfo: $('takeInfo'),
+    polishCard: $('polishCard'), polishLock: $('polishLock'),
+    syncRange: $('syncRange'), syncVal: $('syncVal'), syncMinus: $('syncMinus'), syncReset: $('syncReset'), syncPlus: $('syncPlus'),
+    vocalVol: $('vocalVol'), vocalVolVal: $('vocalVolVal'),
+    reverb: $('reverb'), reverbVal: $('reverbVal'),
+    warmth: $('warmth'), warmthVal: $('warmthVal'),
+    clarity: $('clarity'), clarityVal: $('clarityVal'),
+    compToggle: $('compToggle'),
+    saveMixBtn: $('saveMixBtn'), saveMixLabel: $('saveMixLabel'),
+    saveVocalBtn: $('saveVocalBtn'), saveVocalLabel: $('saveVocalLabel'),
+    exportNames: $('exportNames'), exportStatus: $('exportStatus'),
+    toast: $('toast')
+  };
+
+  // ------------------------------------------------------------------
+  // small UI helpers
+  // ------------------------------------------------------------------
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2600);
+  }
+  function setMicStatus(kind, text) {
+    el.micStatus.className = 'status-dot' + (kind ? ' ' + kind : '');
+    setText(el.micStatusText, text);
+  }
+  function showMicNotice(msg) {
+    el.micNotice.hidden = false;
+    setText(el.micNotice, msg);
+  }
+  function hideMicNotice() { el.micNotice.hidden = true; }
+
+  function ensureCtx() {
+    if (!AC) return null;
+    if (!state.ctx) {
+      try { state.ctx = new AC({ latencyHint: 'interactive' }); }
+      catch (e) { try { state.ctx = new AC(); } catch (e2) { return null; } }
+      try {
+        var probe = state.ctx.createBufferSource();
+        state.detuneOK = ('detune' in probe);
+      } catch (e3) { state.detuneOK = true; }
+    }
+    if (state.ctx.state === 'suspended') {
+      try { state.ctx.resume(); } catch (e4) {}
+    }
+    return state.ctx;
+  }
+
+  function decodeAudio(ctx, arrayBuffer) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      function ok(b) { if (!done) { done = true; resolve(b); } }
+      function fail(e) { if (!done) { done = true; reject(e || new Error('decode failed')); } }
+      try {
+        var ret = ctx.decodeAudioData(arrayBuffer, ok, fail);
+        if (ret && typeof ret.then === 'function') ret.then(ok, fail);
+      } catch (e) { fail(e); }
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // timeline / transport
+  // ------------------------------------------------------------------
+  function timelineTotal() {
+    if (state.mode === 'preview' && state.rec) {
+      var rec = state.rec;
+      var sync = state.settings.syncMs / 1000;
+      var mrEnd = 0;
+      if (state.mr) mrEnd = Math.max(0, (state.mr.duration - rec.offset) / rec.rate);
+      var vocalEnd = rec.buffer.duration + sync;
+      return Math.max(mrEnd, vocalEnd, 0.05);
+    }
+    if (state.mr) return state.mr.duration;
+    if (state.rec) return state.rec.buffer.duration + Math.max(0, state.settings.syncMs / 1000);
+    return 0;
+  }
+
+  function currentDisplayPos() {
+    if (state.recording) {
+      if (state.mr) return Math.min(state.mr.duration, state.recOffset + state.recElapsed * state.recRate);
+      return state.recElapsed;
+    }
+    return state.pos;
+  }
+
+  function updateModeTag() {
+    if (state.recording) {
+      el.modeTag.textContent = '● 녹음 중';
+      el.modeTag.className = 'tag red';
+    } else if (state.mode === 'preview' && state.rec) {
+      el.modeTag.textContent = '미리듣기 (MR+보컬)';
+      el.modeTag.className = 'tag blue';
+    } else if (state.mr) {
+      el.modeTag.textContent = 'MR 듣기';
+      el.modeTag.className = 'tag blue';
+    } else {
+      el.modeTag.textContent = '대기';
+      el.modeTag.className = 'tag';
+    }
+  }
+
+  function updatePlayButton() {
+    if (state.playing) {
+      el.iconPlay.classList.add('hidden');
+      el.iconPause.classList.remove('hidden');
+      setText(el.playLabel, '일시정지');
+    } else {
+      el.iconPlay.classList.remove('hidden');
+      el.iconPause.classList.add('hidden');
+      setText(el.playLabel, (state.mode === 'preview' && state.rec) ? '미리듣기' : '재생');
+    }
+  }
+
+  function updateTransportLive() {
+    var cur = currentDisplayPos();
+    setText(el.timeNow, fmtTime(cur));
+    if (!state.seekDrag) {
+      var total = timelineTotal();
+      el.seek.value = String(clamp(cur, 0, total > 0 ? total : 0.01));
+    }
+  }
+
+  function stopPlayback() {
+    var a = state.active;
+    if (a) {
+      for (var i = 0; i < a.nodes.length; i++) {
+        var n = a.nodes[i];
+        try { n.stop(0); } catch (e) {}
+        try { n.disconnect(); } catch (e2) {}
+      }
+      try { a.out.disconnect(); } catch (e3) {}
+      state.active = null;
+    }
+    state.playing = false;
+  }
+
+  function startPlayback(fromPos) {
+    var ctx = ensureCtx();
+    if (!ctx) { toast('이 브라우저는 Web Audio를 지원하지 않아요.'); return; }
+    stopPlayback();
+    if (state.recording) return;
+    var s = state.settings;
+    var now = ctx.currentTime + 0.03;
+    var out = ctx.createGain();
+    out.gain.value = 0.92;
+    out.connect(ctx.destination);
+    var nodes = [];
+    var info = { nodes: nodes, out: out, startCtx: now, startPos: fromPos, rate: 1 };
+
+    if (state.mode === 'preview' && state.rec) {
+      var rec = state.rec;
+      var chain = buildVocalChain(ctx, out, s);
+      info.chain = chain;
+      var syncSec = s.syncMs / 1000;
+      var vEnd = syncSec + rec.buffer.duration;
+      if (fromPos < vEnd - 0.005) {
+        var vs = ctx.createBufferSource();
+        vs.buffer = rec.buffer;
+        var when = now + Math.max(0, syncSec - fromPos);
+        var voff = Math.max(0, fromPos - syncSec);
+        if (voff < rec.buffer.duration - 0.005) {
+          vs.connect(chain.input);
+          vs.start(when, voff);
+          nodes.push(vs);
+        }
+      }
+      if (state.mr) {
+        var bufPos = rec.offset + fromPos * rec.rate;
+        if (bufPos < state.mr.duration - 0.005) {
+          var ms = ctx.createBufferSource();
+          ms.buffer = state.mr.buffer;
+          ms.playbackRate.value = rec.rate;
+          if (state.detuneOK) ms.detune.value = rec.semis * 100;
+          var mg = ctx.createGain();
+          mg.gain.value = s.mrVol;
+          ms.connect(mg);
+          mg.connect(out);
+          ms.start(now, Math.max(0, bufPos));
+          nodes.push(ms);
+          info.mrGain = mg;
+        }
+      }
+      info.startPos = fromPos;
+      info.rate = 1;
+    } else if (state.mr) {
+      var pos = clamp(fromPos, 0, Math.max(0, state.mr.duration - 0.005));
+      var ms2 = ctx.createBufferSource();
+      ms2.buffer = state.mr.buffer;
+      ms2.playbackRate.value = s.speed;
+      if (state.detuneOK) ms2.detune.value = s.semis * 100;
+      var mg2 = ctx.createGain();
+      mg2.gain.value = s.mrVol;
+      ms2.connect(mg2);
+      mg2.connect(out);
+      ms2.start(now, pos);
+      nodes.push(ms2);
+      info.mrGain = mg2;
+      info.startPos = pos;
+      info.rate = s.speed;
+    } else {
+      try { out.disconnect(); } catch (e) {}
+      return;
+    }
+    state.active = info;
+    state.playing = true;
+    updatePlayButton();
+    updateModeTag();
+  }
+
+  function finishSeek() {
+    var wasDrag = state.seekDrag;
+    var wasPlaying = state.seekWasPlaying;
+    state.seekDrag = false;
+    state.seekWasPlaying = false;
+    if (!wasDrag && !wasPlaying) return;
+    if (state.recording) return;
+    var total = timelineTotal();
+    state.pos = clamp(+el.seek.value, 0, total);
+    if (wasPlaying && total > 0) startPlayback(state.pos);
+    updateAll();
+  }
+
+  // ------------------------------------------------------------------
+  // audio processing: reverb IR / vocal chain / live params
+  // ------------------------------------------------------------------
+  function makeReverbIR(ctx, seconds, decay) {
+    var sr = ctx.sampleRate;
+    var len = Math.max(1, Math.floor(sr * seconds));
+    var buf = ctx.createBuffer(2, len, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      var data = buf.getChannelData(ch);
+      var s = ch === 0 ? 987654321 : 123456789;
+      function rnd() {
+        s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+        return ((s >>> 0) / 2147483648) - 1;
+      }
+      var pre = Math.floor(sr * 0.012);
+      var lp = 0;
+      for (var i = pre; i < len; i++) {
+        var t = (i - pre) / sr;
+        var env = Math.exp(-t * decay) * (1 - i / len);
+        lp += (rnd() - lp) * 0.38;
+        data[i] = lp * env * 0.55;
+      }
+      var ers = [[0.019, 0.30], [0.031, 0.22], [0.047, 0.17], [0.071, 0.11]];
+      for (var k = 0; k < ers.length; k++) {
+        var idx = Math.floor((pre / sr + ers[k][0] + ch * 0.002) * sr);
+        if (idx < len) data[idx] += ers[k][1] * (k % 2 ? -1 : 1);
+      }
+    }
+    return buf;
+  }
+
+  function applyComp(comp, on) {
+    if (on) {
+      comp.threshold.value = -24;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.22;
+    } else {
+      comp.threshold.value = 0;
+      comp.knee.value = 0;
+      comp.ratio.value = 1;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.25;
+    }
+  }
+  function dryLevel(mix) { return 1 - 0.35 * mix; }
+  function wetLevel(mix) { return mix * 0.9; }
+
+  function buildVocalChain(ctx, dest, s) {
+    var input = ctx.createGain(); input.gain.value = 1;
+    var vol = ctx.createGain(); vol.gain.value = s.vocalVol;
+    var low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 220; low.gain.value = s.warmth;
+    var high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 3400; high.gain.value = s.clarity;
+    var comp = ctx.createDynamicsCompressor(); applyComp(comp, s.comp);
+    var dry = ctx.createGain(); dry.gain.value = dryLevel(s.reverb);
+    var wet = ctx.createGain(); wet.gain.value = wetLevel(s.reverb);
+    var conv = ctx.createConvolver(); conv.buffer = makeReverbIR(ctx, 1.7, 3.1);
+    input.connect(vol); vol.connect(low); low.connect(high); high.connect(comp);
+    comp.connect(dry); dry.connect(dest);
+    comp.connect(conv); conv.connect(wet); wet.connect(dest);
+    return { input: input, vol: vol, low: low, high: high, comp: comp, dry: dry, wet: wet, conv: conv };
+  }
+
+  function applyLive() {
+    var a = state.active;
+    var s = state.settings;
+    if (state.recMrGain) state.recMrGain.gain.value = s.mrVol;
+    if (!a) return;
+    if (a.mrGain) a.mrGain.gain.value = s.mrVol;
+    if (a.chain) {
+      a.chain.vol.gain.value = s.vocalVol;
+      a.chain.low.gain.value = s.warmth;
+      a.chain.high.gain.value = s.clarity;
+      applyComp(a.chain.comp, s.comp);
+      a.chain.dry.gain.value = dryLevel(s.reverb);
+      a.chain.wet.gain.value = wetLevel(s.reverb);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // WAV encode / download / file names
+  // ------------------------------------------------------------------
+  function writeAscii(view, offset, str) {
+    for (var i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  }
+  function encodeWav(audioBuffer) {
+    var numCh = Math.min(2, audioBuffer.numberOfChannels);
+    var sr = audioBuffer.sampleRate;
+    var len = audioBuffer.length;
+    var blockAlign = numCh * 2;
+    var dataSize = len * blockAlign;
+    var ab = new ArrayBuffer(44 + dataSize);
+    var view = new DataView(ab);
+    writeAscii(view, 0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeAscii(view, 8, 'WAVE');
+    writeAscii(view, 12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numCh, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeAscii(view, 36, 'data');
+    view.setUint32(40, dataSize, true);
+    var channels = [];
+    for (var c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
+    var offset = 44;
+    for (var i = 0; i < len; i++) {
+      for (var ch = 0; ch < numCh; ch++) {
+        var v = channels[ch][i];
+        if (v > 1) v = 1; else if (v < -1) v = -1;
+        view.setInt16(offset, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { a.remove(); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e2) {}
+    }, 15000);
+  }
+
+  function stampNow() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+  function songBase() { return state.mr ? sanitizeFile(state.mr.base) : '아카펠라'; }
+  function mixFileName() { return songBase() + '_합본_' + stampNow() + '.wav'; }
+  function vocalFileName() { return songBase() + '_보컬단독_' + stampNow() + '.wav'; }
+
+  // ------------------------------------------------------------------
+  // MR loading
+  // ------------------------------------------------------------------
+  function loadMrFile(file) {
+    if (state.recording) return;
+    if (state.playing) stopPlayback();
+    if (!AC) {
+      setText(el.mrName, file.name);
+      setText(el.mrMeta, '이 브라우저는 Web Audio를 지원하지 않아요.');
+      return;
+    }
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    setText(el.mrName, file.name);
+    setText(el.mrMeta, '불러오는 중…');
+    file.arrayBuffer().then(function (ab) {
+      return decodeAudio(ctx, ab);
+    }).then(function (buf) {
+      if (!buf || !buf.duration) throw new Error('empty audio');
+      var hadRec = !!state.rec;
+      if (hadRec) {
+        state.rec = null;
+        state.mode = 'mr';
+        state.pos = 0;
+        state.pitchSamples = [];
+      }
+      state.mr = { buffer: buf, name: file.name, base: stripExt(file.name), duration: buf.duration };
+      state.mode = 'mr';
+      state.pos = 0;
+      var ch = buf.numberOfChannels > 1 ? '스테레오' : '모노';
+      setText(el.mrMeta, fmtTime(buf.duration).replace(/\.\d$/, '') + ' · ' + (buf.sampleRate / 1000).toFixed(1) + 'kHz ' + ch + ' · ' + fmtSize(file.size));
+      updateAll();
+      renderPitchGraph();
+      if (hadRec) toast('새 MR을 불러와서 이전 녹음은 비웠어요.');
+      else toast('MR을 불러왔어요. 재생 버튼으로 들어보세요.');
+    }).catch(function (err) {
+      console.warn('MR decode failed', err);
+      setText(el.mrMeta, '불러오지 못했어요. MP3·M4A·WAV 파일인지 확인해 주세요.');
+      toast('이 MR 파일을 열지 못했어요. 다른 파일로 시도해 주세요.');
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // mic & recording
+  // ------------------------------------------------------------------
+  function onAudioProcess(e) {
+    if (!state.recording || !state.recBits) return;
+    var ib = e.inputBuffer;
+    if (!ib || ib.numberOfChannels < 1) return;
+    var ch = ib.getChannelData(0);
+    var copy = new Float32Array(ch.length);
+    copy.set(ch);
+    var blockDur = copy.length / ib.sampleRate;
+    var blockStart = state.ctx.currentTime - blockDur;
+    if (state.recBits.chunks.length === 0) state.recBits.firstStart = blockStart;
+    state.recBits.chunks.push(copy);
+    state.recBits.total += copy.length;
+  }
+
+  function micDisconnected() {
+    if (!state.mic) return;
+    try { state.mic.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    state.mic = null;
+    setMicStatus('off', '마이크 꺼짐');
+    if (state.recording) stopRecording();
+    toast('마이크 연결이 끊겼어요.');
+  }
+
+  function ensureMic() {
+    if (!micEnvOK) {
+      showBanner();
+      setMicStatus('err', '마이크 사용 불가');
+      showMicNotice(MIC_INSECURE_MSG + ' 지금 주소(' + (isFileProto ? 'file://' : location.protocol + '//' + location.host) + ')에서는 마이크를 켤 수 없어요. PC는 http://localhost, 휴대폰은 https:// 주소로 열어 주세요.');
+      toast(MIC_INSECURE_MSG);
+      return Promise.resolve(false);
+    }
+    if (state.mic && state.mic.stream && state.mic.stream.active) return Promise.resolve(true);
+    setMicStatus('wait', '마이크 권한 확인 중…');
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
+    }).then(function (stream) {
+      var ctx = ensureCtx();
+      if (!ctx) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return false;
+      }
+      var source = ctx.createMediaStreamSource(stream);
+      var analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0;
+      source.connect(analyser);
+      var zero = ctx.createGain(); zero.gain.value = 0;
+      analyser.connect(zero); zero.connect(ctx.destination);
+
+      var proc = null, zero2 = null;
+      if (typeof ctx.createScriptProcessor === 'function') {
+        proc = ctx.createScriptProcessor(1024, 1, 1);
+        proc.onaudioprocess = onAudioProcess;
+        source.connect(proc);
+        zero2 = ctx.createGain(); zero2.gain.value = 0;
+        proc.connect(zero2); zero2.connect(ctx.destination);
+      }
+      stream.getAudioTracks().forEach(function (t) {
+        t.onended = micDisconnected;
+      });
+      state.mic = { stream: stream, source: source, analyser: analyser, zero: zero, proc: proc, zero2: zero2 };
+      state.pitchBuf = new Float32Array(analyser.fftSize);
+      state.recentMidis = [];
+      state.levelSmooth = 0;
+      setMicStatus('on', '마이크 켜짐');
+      hideMicNotice();
+      return true;
+    }).catch(function (err) {
+      var name = (err && err.name) ? err.name : '';
+      var msg;
+      if (name === 'NotAllowedError' || name === 'SecurityError') msg = '마이크 권한이 거부됐어요. 주소창의 자물쇠·사이트 설정에서 마이크를 "허용"으로 바꾼 뒤 다시 눌러 주세요.';
+      else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') msg = '마이크를 찾지 못했어요. 이어폰·마이크가 연결돼 있는지 확인해 주세요.';
+      else if (name === 'NotReadableError' || name === 'TrackStartError') msg = '다른 앱이 마이크를 쓰고 있어요. 통화·녹음 앱을 닫고 다시 눌러 주세요.';
+      else if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') msg = '이 기기의 마이크 설정을 열지 못했어요. 기본 마이크로 다시 시도해 주세요.';
+      else msg = '마이크를 켜지 못했어요(' + (name || '알 수 없는 오류') + '). 브라우저의 마이크 권한과 연결을 확인해 주세요.';
+      showMicNotice(msg);
+      setMicStatus('err', '마이크 오류');
+      toast(msg);
+      return false;
+    });
+  }
+
+  function requestWakeLock() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request('screen').then(function (wl) { state.wakeLock = wl; }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (state.wakeLock) state.wakeLock.release(); } catch (e) {}
+    state.wakeLock = null;
+  }
+
+  function startRecording() {
+    if (state.recording) return;
+    if (!AC) { toast('이 브라우저는 Web Audio를 지원하지 않아요.'); return; }
+    if (state.playing) stopPlayback();
+    state.armReset = false;
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    try { ctx.resume(); } catch (e) {}
+    ensureMic().then(function (ok) {
+      if (!ok) return;
+      if (!state.mic || !state.mic.proc) {
+        var m = '이 브라우저는 오디오 캡처(ScriptProcessor)를 지원하지 않아요. Chrome 또는 Safari 최신 버전에서 열어 주세요.';
+        showMicNotice(m);
+        setMicStatus('err', '녹음 미지원');
+        toast(m);
+        return;
+      }
+      if (state.recording) return;
+      state.rec = null;
+      state.mode = 'mr';
+      var startPos = state.pos;
+      if (state.mr) {
+        if (!isFinite(startPos) || startPos < 0) startPos = 0;
+        if (startPos >= state.mr.duration - 0.15) startPos = 0;
+      } else {
+        startPos = 0;
+      }
+      var rate = state.settings.speed;
+      var semis = state.settings.semis;
+      state.recOffset = state.mr ? startPos : 0;
+      state.recRate = rate;
+      state.recSemis = semis;
+      state.pitchSamples = [];
+      state.recentMidis = [];
+      state.lastPushT = -1;
+      state.levelSmooth = 0;
+      state.recBits = { chunks: [], firstStart: 0, total: 0 };
+      state.recStartCtx = ctx.currentTime + 0.08;
+      if (state.mr) {
+        var src = ctx.createBufferSource();
+        src.buffer = state.mr.buffer;
+        src.playbackRate.value = rate;
+        if (state.detuneOK) src.detune.value = semis * 100;
+        var gain = ctx.createGain();
+        gain.gain.value = state.settings.mrVol;
+        src.connect(gain); gain.connect(ctx.destination);
+        src.start(state.recStartCtx, startPos);
+        state.recMr = src;
+        state.recMrGain = gain;
+        state.recAutoStopCtx = state.recStartCtx + Math.max(0.1, (state.mr.duration - startPos) / rate);
+      } else {
+        state.recAutoStopCtx = Infinity;
+      }
+      state.recording = true;
+      state.recElapsed = 0;
+      state.pos = state.recOffset;
+      requestWakeLock();
+      el.pitchEmpty.classList.add('hidden');
+      updateAll();
+      renderPitchGraph();
+      toast(state.mr ? '녹음 시작! MR이 함께 재생돼요.' : '녹음 시작!');
+    });
+  }
+
+  function stopRecording() {
+    if (!state.recording) return;
+    var ctx = state.ctx;
+    state.recording = false;
+    var now = ctx.currentTime;
+    var elapsed = clamp(now - state.recStartCtx, 0, 600);
+    state.recElapsed = Math.max(0, elapsed);
+    if (state.recMr) { try { state.recMr.stop(0); } catch (e) {} try { state.recMr.disconnect(); } catch (e2) {} }
+    if (state.recMrGain) { try { state.recMrGain.disconnect(); } catch (e3) {} }
+    state.recMr = null; state.recMrGain = null;
+    state.recAutoStopCtx = Infinity;
+    releaseWakeLock();
+
+    var bits = state.recBits;
+    state.recBits = null;
+    if (!bits || bits.total === 0 || elapsed < 0.25) {
+      state.pos = state.recOffset;
+      updateAll();
+      toast('녹음이 너무 짧아 저장하지 않았어요.');
+      return;
+    }
+    var sr = ctx.sampleRate;
+    var lead = Math.round((state.recStartCtx - bits.firstStart) * sr);
+    var padFront = Math.max(0, -lead);
+    var trimFront = Math.max(0, lead);
+    var outLen = Math.max(0, bits.total - trimFront + padFront);
+    outLen = Math.min(outLen, Math.max(1, Math.round(elapsed * sr)));
+    if (outLen < sr * 0.15) {
+      state.pos = 0;
+      updateAll();
+      toast('녹음이 너무 짧아 저장하지 않았어요.');
+      return;
+    }
+    var raw = new Float32Array(outLen);
+    var w = 0, skip = trimFront;
+    for (var c = 0; c < bits.chunks.length && w < outLen; c++) {
+      var ch = bits.chunks[c];
+      for (var i = 0; i < ch.length && w < outLen; i++) {
+        if (skip > 0) { skip--; continue; }
+        raw[w++] = ch[i];
+      }
+    }
+    var peak = 0, sumSq = 0;
+    for (var k = 0; k < w; k++) {
+      var av = raw[k] < 0 ? -raw[k] : raw[k];
+      if (av > peak) peak = av;
+      sumSq += raw[k] * raw[k];
+    }
+    var rms = Math.sqrt(sumSq / Math.max(1, w));
+    if (peak < 0.002) {
+      state.pos = 0;
+      updateAll();
+      toast('소리가 거의 들어오지 않았어요. 마이크 볼륨과 권한을 확인해 주세요.');
+      return;
+    }
+    var vbuf = ctx.createBuffer(1, w, sr);
+    if (vbuf.copyToChannel) vbuf.copyToChannel(raw.subarray(0, w), 0);
+    else vbuf.getChannelData(0).set(raw.subarray(0, w));
+
+    var ps = state.pitchSamples.slice();
+    var minM = null, maxM = null;
+    for (var p = 0; p < ps.length; p++) {
+      var mi = ps[p].mi;
+      if (minM === null || mi < minM) minM = mi;
+      if (maxM === null || mi > maxM) maxM = mi;
+    }
+    state.rec = {
+      buffer: vbuf,
+      duration: w / sr,
+      offset: state.recOffset,
+      rate: state.recRate,
+      semis: state.recSemis,
+      date: new Date(),
+      pitchSamples: ps,
+      minMidi: minM,
+      maxMidi: maxM,
+      rms: rms
+    };
+    state.mode = 'preview';
+    state.pos = 0;
+    updateAll();
+    renderPitchGraph();
+    toast('녹음 완료! 미리듣기로 들어보고 싱크·에코를 맞춰 보세요.');
+  }
+
+  function discardRecordingToMr() {
+    if (state.playing) stopPlayback();
+    var prevOffset = state.rec ? state.rec.offset : 0;
+    state.rec = null;
+    state.mode = 'mr';
+    state.pos = state.mr ? clamp(prevOffset, 0, state.mr.duration) : 0;
+    state.pitchSamples = [];
+    state.recElapsed = 0;
+    updateAll();
+    renderPitchGraph();
+    toast('녹음을 비웠어요. 속도·키를 고른 뒤 다시 녹음해 보세요.');
+  }
+
+  // ------------------------------------------------------------------
+  // pitch detection (decimated autocorrelation + original-rate refine)
+  // ------------------------------------------------------------------
+  function detectPitch(buf, sr) {
+    var n = buf.length;
+    var half = n >> 1;
+    var d = new Float32Array(half);
+    var i, a, b;
+    for (i = 0; i < half; i++) d[i] = 0.5 * (buf[i * 2] + buf[i * 2 + 1]);
+    var sr2 = sr / 2;
+    var minLag = Math.max(2, Math.floor(sr2 / 1100));
+    var maxLag = Math.min(half - 120, Math.floor(sr2 / 70));
+    var r = new Float32Array(maxLag + 2);
+    var bestGlobal = 0;
+    var lag, s, e1, e2, lim, cc;
+    for (lag = minLag; lag <= maxLag; lag++) {
+      s = 0; e1 = 0; e2 = 0;
+      lim = half - lag;
+      for (i = 0; i < lim; i++) {
+        a = d[i]; b = d[i + lag];
+        s += a * b; e1 += a * a; e2 += b * b;
+      }
+      cc = s / (Math.sqrt(e1 * e2) + 1e-12);
+      r[lag] = cc;
+      if (cc > bestGlobal) bestGlobal = cc;
+    }
+    if (bestGlobal < 0.5) return null;
+    var pick = -1;
+    for (lag = minLag + 1; lag < maxLag; lag++) {
+      if (r[lag] >= r[lag - 1] && r[lag] > r[lag + 1] && r[lag] >= bestGlobal * 0.86) { pick = lag; break; }
+    }
+    if (pick < 0) return null;
+    var y0 = r[pick - 1], y1 = r[pick], y2 = r[pick + 1];
+    var den = y0 - 2 * y1 + y2;
+    var frac = 0;
+    if (Math.abs(den) > 1e-9) frac = 0.5 * (y0 - y2) / den;
+    frac = clamp(frac, -0.5, 0.5);
+    var lag2 = pick + frac;
+
+    // refine at original sample rate around 2 * lag2
+    var center = Math.round(lag2 * 2);
+    var lo = Math.max(2, center - 3);
+    var hi = Math.min(n - 3, center + 3);
+    var vals = {};
+    var bestLag = -1, bestC = -1;
+    for (lag = lo; lag <= hi; lag++) {
+      s = 0; e1 = 0; e2 = 0;
+      lim = n - lag;
+      for (i = 0; i < lim; i++) {
+        a = buf[i]; b = buf[i + lag];
+        s += a * b; e1 += a * a; e2 += b * b;
+      }
+      cc = s / (Math.sqrt(e1 * e2) + 1e-12);
+      vals[lag] = cc;
+      if (cc > bestC) { bestC = cc; bestLag = lag; }
+    }
+    if (bestLag < 0) return null;
+    var lagF = bestLag;
+    if (vals[bestLag - 1] !== undefined && vals[bestLag + 1] !== undefined) {
+      var a0 = vals[bestLag - 1], a1 = vals[bestLag], a2 = vals[bestLag + 1];
+      var dd = a0 - 2 * a1 + a2;
+      var f2 = 0;
+      if (Math.abs(dd) > 1e-9) f2 = 0.5 * (a0 - a2) / dd;
+      f2 = clamp(f2, -0.5, 0.5);
+      lagF = bestLag + f2;
+    }
+    var freq = sr / lagF;
+    if (freq < 65 || freq > 1150) return null;
+    return { freq: freq, clarity: bestC };
+  }
+
+  function updatePitchUI(res) {
+    if (!res) {
+      if (state.uiMidi !== null) {
+        state.uiMidi = null;
+        setText(el.noteName, '—');
+        setText(el.noteKr, '소리를 들어보세요');
+        setText(el.freqVal, '— Hz');
+        setText(el.centsVal, '— ¢');
+        el.centsVal.className = 'cents';
+        el.tuneNeedle.style.left = '50%';
+        el.tuneNeedle.className = 'tuner-needle';
+      }
+      return;
+    }
+    state.uiMidi = res.midi;
+    setText(el.noteName, midiToSci(res.midi));
+    setText(el.noteKr, midiToKr(res.midi));
+    setText(el.freqVal, res.freq.toFixed(1) + ' Hz');
+    var c = res.cents;
+    setText(el.centsVal, (c > 0 ? '+' : (c < 0 ? '−' : '')) + Math.abs(c) + ' ¢');
+    var cls = Math.abs(c) <= 15 ? 'good' : (Math.abs(c) <= 35 ? 'mid' : 'bad');
+    el.centsVal.className = 'cents ' + cls;
+    el.tuneNeedle.className = 'tuner-needle ' + cls;
+    el.tuneNeedle.style.left = clamp(50 + c * 0.84, 4, 96).toFixed(1) + '%';
+  }
+
+  function processMicFrame(now) {
+    var mic = state.mic;
+    if (!mic || !mic.analyser || !state.ctx) return;
+    var analyser = mic.analyser;
+    var n = analyser.fftSize;
+    if (!state.pitchBuf || state.pitchBuf.length !== n) state.pitchBuf = new Float32Array(n);
+    analyser.getFloatTimeDomainData(state.pitchBuf);
+    var sum = 0, i;
+    for (i = 0; i < n; i++) { var v = state.pitchBuf[i]; sum += v * v; }
+    var rms = Math.sqrt(sum / n);
+    state.levelSmooth = Math.max(rms, state.levelSmooth * 0.86);
+    if (now - state.levelUiAt > 0.05) {
+      state.levelUiAt = now;
+      var db = 20 * Math.log10(Math.max(state.levelSmooth, 1e-6));
+      var pct = clamp((db + 60) / 60, 0, 1) * 100;
+      el.levelFill.style.width = state.levelSmooth < 0.0005 ? '0%' : pct.toFixed(1) + '%';
+      el.levelFill.classList.toggle('hot', db > -3);
+      setText(el.levelVal, db <= -59 ? '−∞ dB' : (db < 0 ? '−' : '+') + Math.abs(db).toFixed(0) + ' dB');
+    }
+
+    if (now - state.lastPitchRun < 0.032) {
+      if (state.recording) renderPitchGraph();
+      return;
+    }
+    state.lastPitchRun = now;
+    var res = detectPitch(state.pitchBuf, state.ctx.sampleRate);
+    if (!res) {
+      state.recentMidis = [];
+      updatePitchUI(null);
+      if (state.recording) renderPitchGraph();
+      return;
+    }
+    var midiF0 = 69 + 12 * Math.log2(res.freq / 440);
+    state.recentMidis.push(midiF0);
+    if (state.recentMidis.length > 3) state.recentMidis.shift();
+    var sorted = state.recentMidis.slice().sort(function (x, y) { return x - y; });
+    var midiF = sorted[Math.floor(sorted.length / 2)];
+    var midi = Math.round(midiF);
+    var cents = Math.round((midiF - midi) * 100);
+    updatePitchUI({ midi: midi, midiF: midiF, cents: cents, freq: res.freq });
+    if (state.recording) {
+      var t = state.ctx.currentTime - state.recStartCtx;
+      if (t >= 0 && t - state.lastPushT >= 0.02) {
+        state.lastPushT = t;
+        state.pitchSamples.push({ t: t, m: Math.round(midiF * 100) / 100, c: cents, mi: midi });
+        if (state.pitchSamples.length > 20000) state.pitchSamples.shift();
+      }
+    }
+    renderPitchGraph();
+  }
+
+  // ------------------------------------------------------------------
+  // pitch graph (canvas)
+  // ------------------------------------------------------------------
+  function readPalette() {
+    var cs = getComputedStyle(document.documentElement);
+    function g(n) { return cs.getPropertyValue(n).trim(); }
+    return {
+      laneLight: g('--lane-light'), laneDark: g('--lane-dark'), laneCenter: g('--lane-center'),
+      nowLane: g('--now-lane'), quiet: g('--quiet'),
+      green: g('--green'), amber: g('--amber'), red: g('--red')
+    };
+  }
+  function roundRect(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function renderPitchGraph() {
+    var cv = el.pitchCanvas;
+    if (!cv) return;
+    var cssW = cv.clientWidth || 320;
+    var cssH = cv.clientHeight || 176;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    var g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cssW, cssH);
+    if (!state.palette) state.palette = readPalette();
+    var pal = state.palette;
+
+    var samples = state.recording ? state.pitchSamples : (state.rec ? state.rec.pitchSamples : []);
+    var elapsed = state.recording ? state.recElapsed : (state.rec ? state.rec.duration : 0);
+    var hasSamples = samples.length > 0;
+    if (el.pitchEmpty) el.pitchEmpty.classList.toggle('hidden', hasSamples || state.recording);
+
+    var minM = 53, maxM = 73; // default F3..C#5
+    if (hasSamples) {
+      var lo = Infinity, hi = -Infinity;
+      for (var i = 0; i < samples.length; i++) {
+        if (samples[i].m < lo) lo = samples[i].m;
+        if (samples[i].m > hi) hi = samples[i].m;
+      }
+      minM = Math.floor(lo) - 1;
+      maxM = Math.ceil(hi) + 1;
+      if (maxM - minM < 12) {
+        var mid = (minM + maxM) / 2;
+        minM = Math.floor(mid - 6);
+        maxM = minM + 12;
+      }
+    }
+    var padL = 32, padR = 6, padT = 6, padB = 4;
+    var plotW = cssW - padL - padR;
+    var plotH = cssH - padT - padB;
+    if (plotW <= 10 || plotH <= 10) return;
+    var span = maxM - minM;
+    var laneH = plotH / span;
+    function yOf(m) { return padT + (1 - (m - minM) / span) * plotH; }
+
+    // lane background + centre guide + labels
+    for (var m = minM; m <= maxM; m++) {
+      var pc = ((m % 12) + 12) % 12;
+      var yTop = yOf(m + 0.5), yBot = yOf(m - 0.5);
+      g.fillStyle = BLACK_PC[pc] ? pal.laneDark : pal.laneLight;
+      g.fillRect(padL, yTop, plotW, yBot - yTop);
+      g.fillStyle = pal.laneCenter;
+      g.fillRect(padL, Math.round(yOf(m)) - 0.5, plotW, 1);
+      var showLbl = (!BLACK_PC[pc] && laneH >= 10.5) || (pc === 0 && laneH < 10.5);
+      if (showLbl) {
+        g.fillStyle = pal.quiet;
+        g.font = '10px Pretendard, system-ui, sans-serif';
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
+        g.fillText(midiToSci(m), padL - 5, (yTop + yBot) / 2);
+      }
+    }
+
+    // live note lane highlight
+    if (state.uiMidi !== null && state.mic && state.mic.analyser) {
+      if (state.uiMidi >= minM && state.uiMidi <= maxM) {
+        var ny0 = Math.max(padT, yOf(state.uiMidi + 0.5));
+        var ny1 = Math.min(padT + plotH, yOf(state.uiMidi - 0.5));
+        g.fillStyle = pal.nowLane;
+        g.fillRect(padL, ny0, plotW, ny1 - ny0);
+      }
+    }
+
+    // time window
+    var WIN = 12;
+    var t0, t1;
+    if (state.recording) {
+      t1 = Math.max(elapsed, 0.001) < WIN ? WIN : elapsed;
+      t0 = t1 - WIN;
+    } else {
+      t0 = 0;
+      t1 = Math.max(elapsed, 0.001);
+    }
+
+    if (hasSamples) {
+      var pxPerSec = plotW / Math.max(0.001, t1 - t0);
+      var barW = clamp(plotW / 90, 2.5, 5);
+      var halfH = Math.max(1.6, laneH * 0.30);
+      for (var k = 0; k < samples.length; k++) {
+        var s = samples[k];
+        if (s.t < t0 - 0.05 || s.t > t1 + 0.05) continue;
+        var x = padL + (s.t - t0) * pxPerSec;
+        var y = yOf(s.m);
+        if (y < padT - 2 || y > padT + plotH + 2) continue;
+        var ac = Math.abs(s.c);
+        g.fillStyle = ac <= 15 ? pal.green : (ac <= 35 ? pal.amber : pal.red);
+        roundRect(g, x - barW / 2, y - halfH, barW, halfH * 2, barW / 2);
+        g.fill();
+      }
+    }
+    if (state.recording) {
+      g.fillStyle = pal.laneCenter;
+      g.fillRect(padL + plotW - 1, padT, 1, plotH);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // export: mix (OfflineAudioContext) & dry vocal
+  // ------------------------------------------------------------------
+  function setBusy(btn, labelEl2, busy, text) {
+    if (busy) {
+      btn.dataset.label = labelEl2.textContent;
+      labelEl2.textContent = text;
+      btn.disabled = true;
+      btn.classList.add('busy');
+    } else {
+      if (btn.dataset.label) labelEl2.textContent = btn.dataset.label;
+      btn.classList.remove('busy');
+    }
+  }
+
+  function exportMix() {
+    if (!state.rec || state.recording) return;
+    if (!OAC) { toast('이 브라우저는 오프라인 믹싱을 지원하지 않아요.'); return; }
+    if (state.playing) stopPlayback();
+    setBusy(el.saveMixBtn, el.saveMixLabel, true, '믹싱 중…');
+    setText(el.exportStatus, '합본을 믹싱하고 있어요…');
+    var finalMsg = '';
+    var s = state.settings;
+    var rec = state.rec;
+    try {
+      var sr = rec.buffer.sampleRate;
+      var syncSec = s.syncMs / 1000;
+      var total = 0;
+      if (state.mr) total = Math.max(0, (state.mr.duration - rec.offset) / rec.rate);
+      total = Math.max(total, rec.duration + syncSec, 0.1);
+      var tail = s.reverb > 0.01 ? 0.9 * (0.4 + 0.6 * s.reverb) : 0.1;
+      var len = Math.ceil((total + 0.05 + tail) * sr);
+      var off = new OAC(2, len, sr);
+      var master = off.createGain();
+      master.gain.value = 0.92;
+      master.connect(off.destination);
+      if (state.mr) {
+        var ms = off.createBufferSource();
+        ms.buffer = state.mr.buffer;
+        ms.playbackRate.value = rec.rate;
+        if (state.detuneOK) ms.detune.value = rec.semis * 100;
+        var mg = off.createGain();
+        mg.gain.value = s.mrVol;
+        ms.connect(mg); mg.connect(master);
+        var o = clamp(rec.offset, 0, Math.max(0, state.mr.duration - 0.01));
+        ms.start(0, o);
+      }
+      var chain = buildVocalChain(off, master, s);
+      var vs = off.createBufferSource();
+      vs.buffer = rec.buffer;
+      vs.connect(chain.input);
+      if (syncSec >= 0) vs.start(syncSec);
+      else vs.start(0, Math.min(-syncSec, Math.max(0, rec.duration - 0.01)));
+
+      return off.startRendering().then(function (rendered) {
+        var peak = 0;
+        var c, i, d;
+        for (c = 0; c < rendered.numberOfChannels; c++) {
+          d = rendered.getChannelData(c);
+          for (i = 0; i < d.length; i++) { var av = d[i] < 0 ? -d[i] : d[i]; if (av > peak) peak = av; }
+        }
+        var clipped = peak > 0.99;
+        if (clipped) {
+          var kf = 0.98 / peak;
+          for (c = 0; c < rendered.numberOfChannels; c++) {
+            d = rendered.getChannelData(c);
+            for (i = 0; i < d.length; i++) d[i] *= kf;
+          }
+        }
+        var blob = encodeWav(rendered);
+        var name = mixFileName();
+        downloadBlob(blob, name);
+        finalMsg = '합본 WAV를 저장했어요: ' + name + ' (' + fmtSize(blob.size) + ')' + (clipped ? ' · 소리가 커서 자동으로 볼륨을 낮췄어요.' : '');
+        toast('합본 WAV 저장 완료 · ' + fmtSize(blob.size));
+      }).catch(function (err) {
+        console.warn('mix render failed', err);
+        finalMsg = '믹싱에 실패했어요. 다시 시도해 주세요.';
+        toast('믹싱 중 문제가 생겼어요. 다시 시도해 주세요.');
+      }).then(function () {
+        setBusy(el.saveMixBtn, el.saveMixLabel, false);
+        updateAll();
+        setText(el.exportStatus, finalMsg);
+      });
+    } catch (err) {
+      console.warn('mix export failed', err);
+      setBusy(el.saveMixBtn, el.saveMixLabel, false);
+      updateAll();
+      setText(el.exportStatus, '믹싱에 실패했어요. 다시 시도해 주세요.');
+      toast('믹싱 중 문제가 생겼어요. 다시 시도해 주세요.');
+      return;
+    }
+  }
+
+  function exportVocal() {
+    if (!state.rec || state.recording) return;
+    if (state.playing) stopPlayback();
+    try {
+      var blob = encodeWav(state.rec.buffer);
+      var name = vocalFileName();
+      downloadBlob(blob, name);
+      updateAll();
+      setText(el.exportStatus, '보컬 단독(생목) WAV를 저장했어요: ' + name + ' (' + fmtSize(blob.size) + ')');
+      toast('보컬 단독 WAV 저장 완료 · ' + fmtSize(blob.size));
+    } catch (e) {
+      console.warn('vocal export failed', e);
+      toast('저장 중 문제가 생겼어요.');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // UI sync
+  // ------------------------------------------------------------------
+  function updateValueLabels() {
+    setText(el.mrVolVal, Math.round(state.settings.mrVol * 100) + '%');
+    setText(el.syncVal, fmtMs(state.settings.syncMs));
+    setText(el.vocalVolVal, Math.round(state.settings.vocalVol * 100) + '%');
+    setText(el.reverbVal, Math.round(state.settings.reverb * 100) + '%');
+    setText(el.warmthVal, fmtDb(state.settings.warmth));
+    setText(el.clarityVal, fmtDb(state.settings.clarity));
+    el.mrVol.value = String(Math.round(state.settings.mrVol * 100));
+    el.syncRange.value = String(state.settings.syncMs);
+    el.vocalVol.value = String(Math.round(state.settings.vocalVol * 100));
+    el.reverb.value = String(Math.round(state.settings.reverb * 100));
+    el.warmth.value = String(state.settings.warmth);
+    el.clarity.value = String(state.settings.clarity);
+    el.compToggle.checked = !!state.settings.comp;
+  }
+
+  function updateRecButton() {
+    if (state.recording) {
+      el.recBtn.classList.add('recording');
+      el.recBtn.classList.remove('armed');
+      setText(el.recLabel, '녹음 중지');
+      setText(el.recHint, '버튼을 다시 누르면 녹음과 MR이 함께 멈춰요.');
+    } else if (state.rec) {
+      el.recBtn.classList.remove('recording');
+      el.recBtn.classList.toggle('armed', !!state.armReset);
+      setText(el.recLabel, state.armReset ? '한 번 더 누르면 지워져요' : '새로 녹음');
+      setText(el.recHint, state.armReset ? '3초 안에 한 번 더 누르면 이 녹음이 지워지고 MR 듣기로 돌아가요.' : '다시 녹음하면 지금 녹음은 덮어써요. 지금은 미리듣기·저장이 열려 있어요.');
+    } else {
+      el.recBtn.classList.remove('recording', 'armed');
+      setText(el.recLabel, '녹음 시작');
+      setText(el.recHint, state.mr ? '누르면 MR이 지금 위치부터 재생되며 동시에 녹음돼요. 다시 누르면 함께 멈춰요.' : 'MR 없이도 마이크로 보컬만 녹음할 수 있어요.');
+    }
+    setText(el.recTime, state.recording ? fmtTime(state.recElapsed) : (state.rec ? fmtTime(state.rec.duration) : '0:00.0'));
+  }
+
+  function updateAll() {
+    var hasRec = !!state.rec;
+    var inPreview = state.mode === 'preview' && hasRec;
+    var locked = inPreview;
+    var total = timelineTotal();
+    if (state.pos > total) state.pos = Math.max(0, total);
+
+    if (state.mr) {
+      setText(el.mrName, state.mr.name);
+    } else {
+      setText(el.mrName, '아직 MR이 없어요');
+      setText(el.mrMeta, 'MP3 · M4A · WAV · OGG — 기기 안에서만 처리돼요');
+    }
+
+    // speed chips
+    var chips = document.querySelectorAll('.speed-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var b = chips[i];
+      var v = parseFloat(b.getAttribute('data-speed'));
+      var on = Math.abs(v - state.settings.speed) < 0.001;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.disabled = state.recording || locked;
+    }
+    setText(el.keyVal, keyLabel(state.settings.semis));
+    el.keyDown.disabled = state.recording || locked || !state.detuneOK || state.settings.semis <= -6;
+    el.keyUp.disabled = state.recording || locked || !state.detuneOK || state.settings.semis >= 6;
+
+    if (!state.detuneOK) {
+      el.settingsLockNote.hidden = false;
+      setText(el.settingsLockNote, '이 브라우저는 키 조절(detune)을 지원하지 않아 원키로만 재생돼요.');
+    } else if (state.recording) {
+      el.settingsLockNote.hidden = false;
+      setText(el.settingsLockNote, '녹음 중에는 속도·키를 바꿀 수 없어요.');
+    } else if (locked) {
+      el.settingsLockNote.hidden = false;
+      setText(el.settingsLockNote, '이 녹음은 ' + state.rec.rate + '× · ' + keyLabel(state.rec.semis) + ' 설정으로 녹음됐어요. 바꾸려면 "새로 녹음"을 눌러 주세요.');
+    } else {
+      el.settingsLockNote.hidden = true;
+    }
+
+    // transport
+    el.seek.disabled = !(state.mr || hasRec) || state.recording || total <= 0;
+    el.seek.max = String(Math.max(total, 0.01));
+    if (!state.seekDrag) el.seek.value = String(clamp(currentDisplayPos(), 0, total > 0 ? total : 0.01));
+    setText(el.timeNow, fmtTime(currentDisplayPos()));
+    setText(el.timeTotal, (state.recording && !state.mr) ? '녹음 중' : fmtTime(total));
+    el.playBtn.disabled = !(state.mr || hasRec) || state.recording;
+    updatePlayButton();
+    updateModeTag();
+    if (state.recording) setText(el.transportNote, state.mr ? '녹음 중 — MR이 함께 재생되고 있어요.' : '녹음 중 — MR 없이 보컬만 녹음하고 있어요.');
+    else if (inPreview) setText(el.transportNote, '미리듣기 — MR + 보컬 (싱크·에코·EQ·컴프레서 적용)');
+    else if (state.mr) setText(el.transportNote, 'MR만 듣기 — 녹음 전에 들어보세요.');
+    else setText(el.transportNote, 'MR을 불러오거나 녹음하면 여기서 재생할 수 있어요.');
+
+    // polish availability
+    el.polishCard.classList.toggle('locked', !hasRec);
+    el.polishLock.hidden = hasRec;
+    el.syncRange.disabled = !hasRec;
+    el.vocalVol.disabled = !hasRec;
+    el.reverb.disabled = !hasRec;
+    el.warmth.disabled = !hasRec;
+    el.clarity.disabled = !hasRec;
+    el.compToggle.disabled = !hasRec;
+    el.syncMinus.disabled = !hasRec || state.settings.syncMs <= -300;
+    el.syncPlus.disabled = !hasRec || state.settings.syncMs >= 300;
+    el.syncReset.disabled = !hasRec;
+
+    updateRecButton();
+
+    if (hasRec) {
+      var rangeTxt = '음역 감지 안 됨';
+      if (state.rec.minMidi !== null && state.rec.minMidi !== undefined) {
+        rangeTxt = '음역 ' + midiToSci(state.rec.minMidi) + '–' + midiToSci(state.rec.maxMidi);
+      }
+      setText(el.takeInfo, '마지막 녹음 ' + fmtTime(state.rec.duration) + ' · ' + rangeTxt + ' · ' + fmtClock(state.rec.date));
+    } else {
+      setText(el.takeInfo, '아직 녹음이 없어요. 녹음을 마치면 길이와 음역이 여기에 표시돼요.');
+    }
+
+    var canSave = hasRec && !state.recording;
+    el.saveMixBtn.disabled = !canSave;
+    el.saveVocalBtn.disabled = !canSave;
+    if (canSave) {
+      setText(el.exportNames, '저장 파일명: ' + mixFileName() + ' / ' + vocalFileName());
+      setText(el.exportStatus, '합본은 싱크·에코·EQ·컴프레서가 적용된 스테레오 WAV(16bit), 보컬 단독은 가공 없는 모노 WAV예요.');
+    } else {
+      setText(el.exportNames, '녹음하면 저장할 파일명이 여기에 표시돼요.');
+      setText(el.exportStatus, '먼저 위에서 녹음을 마쳐 주세요.');
+    }
+
+    updateValueLabels();
+  }
+
+  function showBanner() {
+    if (el.secureBanner.hidden === false) return;
+    el.secureBanner.hidden = false;
+  }
+  function initBanner() {
+    if (!micEnvOK) {
+      el.secureBanner.hidden = false;
+      if (isFileProto) {
+        setText(el.bannerDetail, '지금은 file://로 연 화면이에요. 마이크를 켜려면 PC에서는 http://localhost 주소로, 휴대폰에서는 https:// 주소로 열어 주세요. MR 듣기·보컬 편집·저장은 이 화면에서도 그대로 돼요.');
+      } else if (!isSecure) {
+        setText(el.bannerDetail, '지금 주소는 ' + location.protocol + '//' + location.host + ' 예요. https:// 주소나 PC localhost에서 열면 마이크가 켜져요. MR 듣기·편집·저장은 이 화면에서도 돼요.');
+      } else {
+        setText(el.bannerDetail, '이 브라우저는 마이크 입력(getUserMedia)을 지원하지 않아요. Chrome·Edge·Safari 최신 버전에서 열어 주세요.');
+      }
+      setMicStatus('err', '마이크 사용 불가');
+    } else {
+      el.secureBanner.hidden = true;
+    }
+    if (!AC) {
+      el.secureBanner.hidden = false;
+      setText(el.bannerDetail, '이 브라우저는 Web Audio를 지원하지 않아 재생·녹음을 할 수 없어요. Chrome·Edge·Safari 최신 버전에서 열어 주세요.');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // main loop
+  // ------------------------------------------------------------------
+  function tick() {
+    window.requestAnimationFrame(tick);
+    var ctx = state.ctx;
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    if (state.playing && state.active) {
+      var a = state.active;
+      var elapsed = now - a.startCtx;
+      if (elapsed >= 0) {
+        var total = timelineTotal();
+        var pos = a.startPos + elapsed * a.rate;
+        if (pos >= total - 0.005) {
+          stopPlayback();
+          state.pos = total;
+          updateAll();
+        } else {
+          state.pos = pos;
+          updateTransportLive();
+        }
+      }
+    } else if (state.recording) {
+      state.recElapsed = Math.max(0, now - state.recStartCtx);
+      if (now >= state.recAutoStopCtx || state.recElapsed >= 600) {
+        stopRecording();
+      } else {
+        updateTransportLive();
+        updateRecButton();
+      }
+    }
+    if (state.mic && state.mic.analyser) processMicFrame(now);
+  }
+
+  // ------------------------------------------------------------------
+  // event wiring
+  // ------------------------------------------------------------------
+  el.pickMrBtn.addEventListener('click', function () { el.mrInput.click(); });
+  el.mrInput.addEventListener('change', function () {
+    var f = el.mrInput.files && el.mrInput.files[0];
+    if (!f) return;
+    loadMrFile(f);
+    el.mrInput.value = '';
+  });
+
+  el.mrVol.addEventListener('input', function () {
+    state.settings.mrVol = (+el.mrVol.value) / 100;
+    setText(el.mrVolVal, Math.round(state.settings.mrVol * 100) + '%');
+    applyLive();
+  });
+
+  function setSpeed(v) {
+    if (state.recording || (state.mode === 'preview' && state.rec)) return;
+    state.settings.speed = v;
+    updateAll();
+    if (state.playing && state.mode === 'mr') {
+      var p = state.pos;
+      stopPlayback();
+      startPlayback(p);
+    }
+  }
+  function setSemis(v) {
+    if (state.recording || (state.mode === 'preview' && state.rec)) return;
+    if (!state.detuneOK) { toast('이 브라우저는 키 조절을 지원하지 않아요.'); return; }
+    state.settings.semis = clamp(v, -6, 6);
+    updateAll();
+    if (state.playing && state.mode === 'mr') {
+      var p = state.pos;
+      stopPlayback();
+      startPlayback(p);
+    }
+  }
+  (function wireSpeedChips() {
+    var chips = document.querySelectorAll('.speed-chip');
+    for (var i = 0; i < chips.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () { setSpeed(parseFloat(b.getAttribute('data-speed'))); });
+      })(chips[i]);
+    }
+  })();
+  el.keyDown.addEventListener('click', function () { setSemis(state.settings.semis - 1); });
+  el.keyUp.addEventListener('click', function () { setSemis(state.settings.semis + 1); });
+
+  el.playBtn.addEventListener('click', function () {
+    if (state.recording) return;
+    if (state.playing) {
+      stopPlayback();
+      updateAll();
+      return;
+    }
+    var total = timelineTotal();
+    if (total <= 0) return;
+    if (state.pos >= total - 0.05) state.pos = 0;
+    startPlayback(state.pos);
+    updateAll();
+  });
+
+  el.seek.addEventListener('pointerdown', function () {
+    if (state.recording) return;
+    if (state.playing) { state.seekWasPlaying = true; stopPlayback(); }
+  });
+  el.seek.addEventListener('touchstart', function () {
+    if (state.recording || state.seekWasPlaying) return;
+    if (state.playing) { state.seekWasPlaying = true; stopPlayback(); }
+  }, { passive: true });
+  el.seek.addEventListener('input', function () {
+    if (state.recording) return;
+    if (state.playing) { state.seekWasPlaying = true; stopPlayback(); }
+    state.seekDrag = true;
+    state.pos = clamp(+el.seek.value, 0, timelineTotal());
+    setText(el.timeNow, fmtTime(state.pos));
+  });
+  el.seek.addEventListener('change', finishSeek);
+  window.addEventListener('pointerup', finishSeek);
+  window.addEventListener('pointercancel', finishSeek);
+
+  el.recBtn.addEventListener('click', function () {
+    if (state.recording) { stopRecording(); return; }
+    if (state.rec) {
+      if (!state.armReset) {
+        state.armReset = true;
+        updateRecButton();
+        clearTimeout(state.armTimer);
+        state.armTimer = setTimeout(function () { state.armReset = false; updateRecButton(); }, 3500);
+        return;
+      }
+      clearTimeout(state.armTimer);
+      state.armReset = false;
+      discardRecordingToMr();
+      return;
+    }
+    startRecording();
+  });
+
+  function setSync(ms) {
+    ms = clamp(Math.round(ms / 5) * 5, -300, 300);
+    el.syncRange.value = String(ms);
+    onSyncInput();
+  }
+  function onSyncInput() {
+    state.settings.syncMs = clamp(Math.round(+el.syncRange.value), -300, 300);
+    setText(el.syncVal, fmtMs(state.settings.syncMs));
+    el.syncMinus.disabled = state.settings.syncMs <= -300;
+    el.syncPlus.disabled = state.settings.syncMs >= 300;
+    var total = timelineTotal();
+    if (state.pos > total) state.pos = Math.max(0, total);
+    if (state.playing && state.mode === 'preview') {
+      var p = state.pos;
+      stopPlayback();
+      startPlayback(p);
+    }
+    updateAll();
+  }
+  el.syncRange.addEventListener('input', onSyncInput);
+  el.syncMinus.addEventListener('click', function () { setSync(state.settings.syncMs - 50); });
+  el.syncPlus.addEventListener('click', function () { setSync(state.settings.syncMs + 50); });
+  el.syncReset.addEventListener('click', function () { setSync(0); });
+
+  el.vocalVol.addEventListener('input', function () {
+    state.settings.vocalVol = (+el.vocalVol.value) / 100;
+    setText(el.vocalVolVal, Math.round(state.settings.vocalVol * 100) + '%');
+    applyLive();
+  });
+  el.reverb.addEventListener('input', function () {
+    state.settings.reverb = (+el.reverb.value) / 100;
+    setText(el.reverbVal, Math.round(state.settings.reverb * 100) + '%');
+    applyLive();
+  });
+  el.warmth.addEventListener('input', function () {
+    state.settings.warmth = +el.warmth.value;
+    setText(el.warmthVal, fmtDb(state.settings.warmth));
+    applyLive();
+  });
+  el.clarity.addEventListener('input', function () {
+    state.settings.clarity = +el.clarity.value;
+    setText(el.clarityVal, fmtDb(state.settings.clarity));
+    applyLive();
+  });
+  el.compToggle.addEventListener('change', function () {
+    state.settings.comp = !!el.compToggle.checked;
+    applyLive();
+  });
+
+  el.saveMixBtn.addEventListener('click', exportMix);
+  el.saveVocalBtn.addEventListener('click', exportVocal);
+
+  window.addEventListener('resize', function () { renderPitchGraph(); });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { renderPitchGraph(); }, 200);
+  });
+  try {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onTheme = function () { state.palette = readPalette(); renderPitchGraph(); };
+    if (mq.addEventListener) mq.addEventListener('change', onTheme);
+    else if (mq.addListener) mq.addListener(onTheme);
+  } catch (e) {}
+
+  function cleanup() {
+    try {
+      if (state.mic && state.mic.stream) state.mic.stream.getTracks().forEach(function (t) { t.stop(); });
+    } catch (e) {}
+    try { releaseWakeLock(); } catch (e2) {}
+    try { if (state.ctx && state.ctx.state !== 'closed') state.ctx.close(); } catch (e3) {}
+  }
+  window.addEventListener('pagehide', cleanup);
+  window.addEventListener('beforeunload', cleanup);
+
+  // ------------------------------------------------------------------
+  // init
+  // ------------------------------------------------------------------
+  state.palette = readPalette();
+  initBanner();
+  setMicStatus(micEnvOK ? 'off' : 'err', micEnvOK ? '마이크 꺼짐' : '마이크 사용 불가');
+  updateAll();
+  renderPitchGraph();
+  window.requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
